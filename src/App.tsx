@@ -14,7 +14,6 @@ import {
   computeAimPreview,
   createShotTracker,
   findSafeCueSpot,
-  getSuggestedAimAngle,
   ShotRuntimeTracker,
   stepBilliardPhysics,
 } from './game/physics';
@@ -177,11 +176,33 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
 
     const anyBank = tracker.pottedDuringShot.some((p) => p.bankShot);
     const sharpCut =
-      pottedCount > 0 && tracker.firstHitCutAngleDeg !== null && tracker.firstHitCutAngleDeg >= 30;
-    const comboPot = pottedCount >= 2;
-    const wonJackpot = tracker.pottedDuringShot.some((p) => p.ball.crown);
+      !tracker.scratched &&
+      pottedCount > 0 &&
+      tracker.firstHitCutAngleDeg !== null &&
+      tracker.firstHitCutAngleDeg >= 30;
+    const comboPot = !tracker.scratched && pottedCount >= 2;
+    const wonJackpot = !tracker.scratched && tracker.pottedDuringShot.some((p) => p.ball.crown);
 
-    if (pottedCount > 0) {
+    const shotsSpent = tracker.scratched ? 2 : 1;
+    const nextShotsTaken = Math.min(curState.maxShots, curState.shotsTaken + shotsSpent);
+    const remainingBalls = ballsCopy.filter((b) => !b.potted && b.number !== 0).length;
+    const roundComplete = nextShotsTaken >= curState.maxShots || remainingBalls === 0;
+
+    if (tracker.scratched) {
+      // White ball pocketed = foul: -1 extra chance and no bonus on this shot
+      nextStreak = 0;
+      bonusNotes.push('White Ball Foul (-1 Chance)');
+      sceneRef.current?.setCatMood('oops', 2.2);
+      setCatMessage(pickRandom(CAT_DIALOGUE.scratch));
+      showToast(
+        'White Ball Foul · -1 Chance',
+        roundComplete
+          ? 'Extra shot lost — round complete!'
+          : 'Extra shot lost! Drag to place the white ball.',
+        'rose',
+        2600
+      );
+    } else if (pottedCount > 0) {
       nextStreak += 1;
       // +1 per ball potted — completely spoiler-free until the grand reveal!
       bonusEarnedThisShot = pottedCount;
@@ -189,9 +210,8 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
       if (anyBank) bonusNotes.push('Bank Shot Magic!');
       if (sharpCut) bonusNotes.push(`Sharp ${tracker.firstHitCutAngleDeg}° Cut!`);
       if (comboPot) bonusNotes.push(`Double Pot (+${pottedCount}!)`);
-      if (tracker.autoNudged) bonusNotes.push(`${curState.giftConfig.catName} Paw Tap!`);
 
-      nextCharge = Math.min(3, nextCharge + 1);
+      nextCharge = Math.min(2, nextCharge + 1);
       sceneRef.current?.setCatMood(wonJackpot || comboPot ? 'ecstatic' : 'happy', 3.2);
       setCatMessage(
         wonJackpot
@@ -213,19 +233,9 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
       );
     } else {
       nextStreak = 0;
-      nextCharge = Math.min(3, nextCharge + 1);
       sceneRef.current?.setCatMood('oops', 2.0);
-      setCatMessage(
-        tracker.scratched ? pickRandom(CAT_DIALOGUE.scratch) : pickRandom(CAT_DIALOGUE.miss)
-      );
-      if (tracker.scratched) {
-        showToast('Cue Ball Scratch!', 'Drag on the felt to place it anywhere.', 'teal', 2400);
-      }
+      setCatMessage(pickRandom(CAT_DIALOGUE.miss));
     }
-
-    const nextShotsTaken = curState.shotsTaken + 1;
-    const remainingBalls = ballsCopy.filter((b) => !b.potted && b.number !== 0).length;
-    const roundComplete = nextShotsTaken >= curState.maxShots || remainingBalls === 0;
 
     const shotRecord: ShotRecord = {
       shotNumber: nextShotsTaken,
@@ -233,13 +243,15 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
       cutAngleDeg: tracker.firstHitCutAngleDeg,
       predictedChancePct: meta.predictedChancePct,
       powerPct: meta.powerPct,
-      pottedBalls: tracker.pottedDuringShot.map((p) => ({
-        id: p.ball.id,
-        number: p.ball.number,
-        name: p.ball.name,
-        bonus: 1,
-      })),
-      bankShot: anyBank,
+      pottedBalls: tracker.scratched
+        ? []
+        : tracker.pottedDuringShot.map((p) => ({
+            id: p.ball.id,
+            number: p.ball.number,
+            name: p.ball.name,
+            bonus: 1,
+          })),
+      bankShot: !tracker.scratched && anyBank,
       sharpCut,
       comboPot,
       luckyPawUsed: meta.luckyPawUsed,
@@ -258,12 +270,12 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
     const nextLifetime = {
       gamesPlayed: curState.lifetimeStats.gamesPlayed + (roundComplete ? 1 : 0),
       bestTotalTreatments: Math.max(curState.lifetimeStats.bestTotalTreatments, nextTotalVisits),
-      totalBallsPotted: curState.lifetimeStats.totalBallsPotted + pottedCount,
+      totalBallsPotted: curState.lifetimeStats.totalBallsPotted + (tracker.scratched ? 0 : pottedCount),
       bestCutAngleDeg: Math.max(
         curState.lifetimeStats.bestCutAngleDeg,
-        pottedCount > 0 ? (tracker.firstHitCutAngleDeg ?? 0) : 0
+        !tracker.scratched && pottedCount > 0 ? (tracker.firstHitCutAngleDeg ?? 0) : 0
       ),
-      bankShotsMade: curState.lifetimeStats.bankShotsMade + (anyBank ? 1 : 0),
+      bankShotsMade: curState.lifetimeStats.bankShotsMade + (!tracker.scratched && anyBank ? 1 : 0),
     };
 
     liveBallsRef.current = ballsCopy;
@@ -286,9 +298,10 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
       streak: nextStreak,
       purrCharge: nextCharge,
       luckyPawActive: false,
-      autoNudgeUsed: prev.autoNudgeUsed || tracker.autoNudged,
+      autoNudgeUsed: true,
       ballInHand: roundComplete ? false : ballInHand,
-      aimAngle: getSuggestedAimAngle(ballsCopy),
+      // Zero auto-aim: keep the player's current cue angle!
+      aimAngle: prev.aimAngle,
       shotHistory: [...prev.shotHistory, shotRecord],
       lifetimeStats: nextLifetime,
     }));
@@ -314,7 +327,6 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
           ...prev,
           balls: nextBalls,
           ballInHand: confirm ? false : prev.ballInHand,
-          aimAngle: confirm ? getSuggestedAimAngle(nextBalls) : prev.aimAngle,
         }));
       },
       onBallHover: () => {},
@@ -331,7 +343,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
         const events = stepBilliardPhysics(liveBallsRef.current, dt, shotTrackerRef.current, {
           stakesMode: curState.stakesMode,
           luckyPawActive: curState.luckyPawActive,
-          canAutoNudge: !curState.autoNudgeUsed,
+          canAutoNudge: false,
         });
 
         if (events.ballHit > 0.08) {
@@ -471,7 +483,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
     setCatMessage(pickRandom(CAT_DIALOGUE.luckyPawOn));
     showToast(
       `${gameState.giftConfig.catName}'s Lucky Paw!`,
-      '+20% Hit Chance & magical pocket luck on this shot!',
+      '+10% pocket luck on this shot!',
       'gold',
       2200
     );
@@ -496,7 +508,6 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
     setGameState((prev) => ({
       ...prev,
       ballInHand: false,
-      aimAngle: getSuggestedAimAngle(prev.balls),
     }));
   };
 

@@ -136,7 +136,7 @@ export const MobilePoolControls: React.FC<MobilePoolControlsProps> = ({
           disabled={luckyPawActive || luckyCharge <= 0 || !canShoot}
           title={
             luckyPawActive
-              ? 'Lucky Paw Active (+20% pocket charm)'
+              ? 'Lucky Paw Active (+10% pocket luck)'
               : `Activate Lucky Paw (${luckyCharge} ready)`
           }
           className={`pointer-events-auto relative flex h-11 w-11 items-center justify-center rounded-2xl border transition cursor-pointer backdrop-blur-md ${

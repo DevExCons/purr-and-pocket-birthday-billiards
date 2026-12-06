@@ -4,11 +4,10 @@ import {
   MAX_SHOTS,
   MIN_BASE_TREATMENTS,
 } from './config';
-import { getSuggestedAimAngle } from './physics';
 import { GiftConfig, LifetimeStats, PersistedGameState } from './types';
 
-const STORAGE_KEY = 'velvet_cue_birthday_billiards_v5';
-const STATE_VERSION = 5;
+const STORAGE_KEY = 'velvet_cue_birthday_billiards_v6';
+const STATE_VERSION = 6;
 
 export function parseGiftConfigFromUrl(): Partial<GiftConfig> {
   if (typeof window === 'undefined') return {};
@@ -71,14 +70,14 @@ export function createFreshGameState(
     balls,
     bonusTreatments: 0,
     streak: 0,
-    purrCharge: 1,
+    purrCharge: 0,
     luckyPawActive: false,
     luckyPawUsesCount: 0,
-    autoNudgeUsed: false,
+    autoNudgeUsed: true,
     stakesMode: 'standard',
-    repositionsLeft: 3,
+    repositionsLeft: 1,
     ballInHand: false,
-    aimAngle: getSuggestedAimAngle(balls),
+    aimAngle: 0.22,
     shotHistory: [],
     cameraMode: 'lounge',
     muted: false,

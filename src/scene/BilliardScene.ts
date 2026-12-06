@@ -1283,15 +1283,11 @@ export class BilliardScene {
       this.cutArcMesh.visible = false;
     }
 
+    // Keep pocket rings subtle & uniform — no auto-aim pocket lock highlight!
     for (let i = 0; i < this.pocketRingMeshes.length; i++) {
       const mat = this.pocketRingMeshes[i].material as THREE.MeshBasicMaterial;
-      if (showAim && preview.aimedPocketId === i) {
-        mat.opacity = 0.92;
-        mat.color.set(options.luckyPawActive ? '#ffdf85' : '#ffb8d0');
-      } else {
-        mat.opacity = 0.16;
-        mat.color.set('#f8d294');
-      }
+      mat.opacity = 0.14;
+      mat.color.set('#f8d294');
     }
 
     if (showAim && preview.targetBallId) {
@@ -1334,37 +1330,35 @@ export class BilliardScene {
     if (preview.targetBallId && preview.targetTrajectoryEnd) {
       const targetBall = this.currentBallsSnapshot.find((b) => b.id === preview.targetBallId);
       if (targetBall) {
+        // Short 8-Ball-Pool-style direction stub (0.36 units) — player must judge the cut to the pocket!
+        const tdx = preview.targetTrajectoryEnd.x - targetBall.x;
+        const tdz = preview.targetTrajectoryEnd.z - targetBall.z;
+        const tLen = Math.hypot(tdx, tdz);
+        const stubLen = Math.min(tLen, 0.36);
+        const stubEndX = targetBall.x + (tLen > 0.001 ? (tdx / tLen) * stubLen : 0);
+        const stubEndZ = targetBall.z + (tLen > 0.001 ? (tdz / tLen) * stubLen : 0);
+
         positionBeam(
           this.targetBeam,
           targetBall.x,
           targetBall.z,
-          preview.targetTrajectoryEnd.x,
-          preview.targetTrajectoryEnd.z,
+          stubEndX,
+          stubEndZ,
           beamY + 0.002
         );
-        // Brighten target beam color when lined up on a pocket!
         const tMat = this.targetBeam.material as THREE.MeshBasicMaterial;
-        tMat.color.set(
-          preview.aimedPocketId !== null
-            ? options.luckyPawActive
-              ? '#ffe082'
-              : '#ffabc9'
-            : '#d9c4d6'
-        );
+        tMat.color.set(options.luckyPawActive ? '#ffe082' : '#f2c8d8');
 
         // Render cut-angle arc wedge between aim direction and object ball travel direction
         if (preview.ghostBall && preview.cutAngleDeg && preview.cutAngleDeg >= 4) {
-          const objAngle = Math.atan2(
-            preview.targetTrajectoryEnd.z - targetBall.z,
-            preview.targetTrajectoryEnd.x - targetBall.x
-          );
+          const objAngle = Math.atan2(tdz, tdx);
           let diff = objAngle - preview.aimAngle;
           while (diff > Math.PI) diff -= Math.PI * 2;
           while (diff < -Math.PI) diff += Math.PI * 2;
           const absDiff = Math.min(Math.PI * 0.48, Math.abs(diff));
           const startA = diff >= 0 ? -preview.aimAngle - absDiff : -preview.aimAngle;
           this.cutArcMesh.geometry.dispose();
-          this.cutArcMesh.geometry = new THREE.CircleGeometry(BALL_RADIUS * 2.5, 20, startA, absDiff);
+          this.cutArcMesh.geometry = new THREE.CircleGeometry(BALL_RADIUS * 2.1, 20, startA, absDiff);
           this.cutArcMesh.position.set(preview.ghostBall.x, 0.014, preview.ghostBall.z);
           this.cutArcMesh.visible = true;
         } else {
@@ -1376,26 +1370,20 @@ export class BilliardScene {
       this.cutArcMesh.visible = false;
     }
 
-    if (preview.targetBankPoint && preview.targetBankEnd) {
-      positionBeam(
-        this.bankBeam,
-        preview.targetBankPoint.x,
-        preview.targetBankPoint.z,
-        preview.targetBankEnd.x,
-        preview.targetBankEnd.z,
-        beamY
-      );
-    } else {
-      this.bankBeam.visible = false;
-    }
+    // No free bank-shot reflection laser!
+    this.bankBeam.visible = false;
 
     if (preview.ghostBall && preview.cueDeflectionEnd) {
+      const ddx = preview.cueDeflectionEnd.x - preview.ghostBall.x;
+      const ddz = preview.cueDeflectionEnd.z - preview.ghostBall.z;
+      const dLen = Math.hypot(ddx, ddz);
+      const defStub = Math.min(dLen, 0.22);
       positionBeam(
         this.deflectionBeam,
         preview.ghostBall.x,
         preview.ghostBall.z,
-        preview.cueDeflectionEnd.x,
-        preview.cueDeflectionEnd.z,
+        preview.ghostBall.x + (dLen > 0.001 ? (ddx / dLen) * defStub : 0),
+        preview.ghostBall.z + (dLen > 0.001 ? (ddz / dLen) * defStub : 0),
         beamY - 0.001
       );
     } else {

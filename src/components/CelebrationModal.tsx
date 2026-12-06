@@ -63,7 +63,7 @@ export const CelebrationModal: React.FC<CelebrationModalProps> = ({
                 className="gold-shimmer inline-flex items-center gap-1.5 rounded-2xl px-5 py-2.5 text-xs font-bold text-[#1d1225] transition cursor-pointer"
               >
                 <RotateCcw className="h-4 w-4" />
-                Play Another Round
+                Play Again
               </motion.button>
             )
           }

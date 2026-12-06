@@ -103,14 +103,15 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             </span>
             <div className="flex items-center gap-1.5">
               {Array.from({ length: state.maxShots }).map((_, i) => {
-                const rec = state.shotHistory[i];
+                const isSpent = i < state.shotsTaken;
                 const isCurrent = i === state.shotsTaken && shotsLeft > 0;
+                const rec = state.shotHistory[i];
                 let cls = 'bg-white/15 border-white/20';
-                if (rec) {
+                if (isSpent) {
                   cls =
-                    rec.pottedBalls.length > 0
+                    rec && rec.pottedBalls.length > 0 && !rec.scratch
                       ? 'bg-[#f4c983] border-[#fff0cf] shadow-[0_0_8px_rgba(244,201,131,0.75)]'
-                      : 'bg-rose-400/30 border-rose-300/30';
+                      : 'bg-rose-400/45 border-rose-300/50';
                 } else if (isCurrent) {
                   cls = 'bg-[#f6b1c7] border-white scale-110 shadow-[0_0_8px_rgba(246,177,199,0.85)]';
                 }
@@ -183,14 +184,15 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             </span>
             <div className="flex items-center gap-1">
               {Array.from({ length: state.maxShots }).map((_, i) => {
-                const rec = state.shotHistory[i];
+                const isSpent = i < state.shotsTaken;
                 const isCurrent = i === state.shotsTaken && shotsLeft > 0;
+                const rec = state.shotHistory[i];
                 let cls = 'bg-white/15 border-white/20';
-                if (rec) {
+                if (isSpent) {
                   cls =
-                    rec.pottedBalls.length > 0
+                    rec && rec.pottedBalls.length > 0 && !rec.scratch
                       ? 'bg-[#f4c983] border-[#fff0cf]'
-                      : 'bg-rose-400/35 border-rose-300/35';
+                      : 'bg-rose-400/45 border-rose-300/50';
                 } else if (isCurrent) {
                   cls = 'bg-[#f6b1c7] border-white scale-110';
                 }

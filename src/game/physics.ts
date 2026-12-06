@@ -46,16 +46,16 @@ export function getEffectivePocketRadius(
   luckyPawActive: boolean
 ): number {
   if (ball.number === 0) {
-    // Cue ball has slightly forgiving scratch prevention unless clearly into pocket
-    return pocket.radius * 0.88;
+    // Cue ball drops cleanly if it enters the pocket mouth (real scratch risk!)
+    return pocket.radius * 0.98;
   }
-  // Base scale: easy warmup ball ~1.12x generous, Crown Ball ~0.84x tight precision
-  let scale = 1.15 - ball.difficulty * 0.36;
+  // Tighter pro-style precision: warmup ball ~0.90x, Crown Ball ~0.72x
+  let scale = 0.94 - ball.difficulty * 0.24;
   if (stakesMode === 'high-stakes') {
-    scale *= 0.86;
+    scale *= 0.88;
   }
   if (luckyPawActive) {
-    scale *= 1.24;
+    scale *= 1.1;
   }
   return pocket.radius * scale;
 }
@@ -113,24 +113,6 @@ export function stepBilliardPhysics(
       ball.x += ball.vx * subDt;
       ball.z += ball.vz * subDt;
 
-      // Subtle Lucky Paw pocket magnetism when near a pocket lip
-      if (ball.number !== 0) {
-        for (const pocket of POCKETS) {
-          const dx = pocket.x - ball.x;
-          const dz = pocket.z - ball.z;
-          const dist = Math.hypot(dx, dz);
-          const effR = getEffectivePocketRadius(pocket, ball, options.stakesMode, options.luckyPawActive);
-
-          // Gentle gravity funnel right at pocket rim
-          if (dist < effR * 1.38 && dist > 0.001) {
-            const pullStrength = options.luckyPawActive ? 2.1 : 0.85 * (1.2 - ball.difficulty * 0.5);
-            const factor = (1 - dist / (effR * 1.38)) * pullStrength;
-            ball.vx += (dx / dist) * factor * subDt;
-            ball.vz += (dz / dist) * factor * subDt;
-          }
-        }
-      }
-
       // Exponential + linear felt rolling drag for authentic stop curve
       const speed = Math.hypot(ball.vx, ball.vz);
       if (speed > 0.0001) {
@@ -155,9 +137,10 @@ export function stepBilliardPhysics(
         const dist = Math.hypot(ball.x - pocket.x, ball.z - pocket.z);
         const effR = getEffectivePocketRadius(pocket, ball, options.stakesMode, options.luckyPawActive);
 
-        // Prize-based jaw bounce: high-value balls hit too hard & off-center can rattle out!
+        // Realistic jaw rattle: fast off-center shots reject off pocket jaws!
         const speed = Math.hypot(ball.vx, ball.vz);
-        const jawPenalty = ball.number !== 0 && speed > 4.8 && !options.luckyPawActive ? ball.difficulty * 0.022 : 0;
+        const jawPenalty =
+          ball.number !== 0 && speed > 3.6 && !options.luckyPawActive ? ball.difficulty * 0.028 : 0;
 
         if (dist < effR - jawPenalty) {
           ball.potted = true;
@@ -584,30 +567,24 @@ export function computeAimPreview(
     }
   }
 
-  // Dynamic Hit Chance % based on:
-  // 1) Ball Precision Tier / Difficulty (higher numbered balls -> tighter pocket precision!)
-  // 2) Cut Angle (steeper cut reduces chance)
-  // 3) Distance to target + distance to pocket
-  // 4) Pocket alignment (direct vs bank vs non-pocket)
-  // 5) Precision Stakes toggle (-12%) & Cat's Lucky Paw (+20%)
-  let chance = 12;
+  // Dynamic Hit Chance % based on ball difficulty, cut angle, distance & tight pockets
+  let chance = 10;
   if (aimedPocketId !== null) {
-    const difficultyPenalty = hitBall.difficulty * 30;
-    const cutPenalty = (cutAngleDeg / 75) * 28;
-    const distPenalty = Math.min(18, (bestT + objTravelDist) * 3.4);
-    const bankPenalty = isBankShot ? 16 : 0;
-    const alignBonus = pocketAlignment * 16;
+    const difficultyPenalty = hitBall.difficulty * 34;
+    const cutPenalty = (cutAngleDeg / 65) * 34;
+    const distPenalty = Math.min(22, (bestT + objTravelDist) * 4.4);
+    const bankPenalty = isBankShot ? 22 : 0;
+    const alignBonus = pocketAlignment * 12;
 
-    chance = 94 - difficultyPenalty - cutPenalty - distPenalty - bankPenalty + alignBonus;
-    if (stakesMode === 'high-stakes') chance -= 12;
-    if (luckyPawActive) chance += 20;
+    chance = 86 - difficultyPenalty - cutPenalty - distPenalty - bankPenalty + alignBonus;
+    if (stakesMode === 'high-stakes') chance -= 10;
+    if (luckyPawActive) chance += 10;
   } else {
-    // Not aimed directly at a pocket (could still carom or combo)
-    chance = Math.max(8, 22 - cutAngleDeg * 0.18 - hitBall.difficulty * 10);
-    if (luckyPawActive) chance += 8;
+    chance = Math.max(4, 15 - cutAngleDeg * 0.2 - hitBall.difficulty * 10);
+    if (luckyPawActive) chance += 5;
   }
 
-  const hitChancePct = Math.round(Math.max(5, Math.min(99, chance)));
+  const hitChancePct = Math.round(Math.max(4, Math.min(92, chance)));
 
   let difficultyLabel: AimPreview['difficultyLabel'] = 'Wild Shot';
   if (hitChancePct >= 80) difficultyLabel = 'Locked In';
