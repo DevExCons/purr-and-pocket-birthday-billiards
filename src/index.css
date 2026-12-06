@@ -1,0 +1,199 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Cormorant Garamond', Georgia, serif;
+    --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+  }
+
+  html,
+  body,
+  #root {
+    width: 100%;
+    height: 100%;
+    height: 100dvh;
+    margin: 0;
+    padding: 0;
+    overflow: hidden;
+    font-family: var(--font-sans);
+    background: radial-gradient(circle at 50% 25%, #1c1326 0%, #0d0a12 70%, #07050a 100%);
+    color: #faf5ee;
+    touch-action: none;
+    user-select: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+.foil-card-surface {
+  background:
+    radial-gradient(circle at 18% 15%, rgba(246, 184, 206, 0.22), transparent 44%),
+    radial-gradient(circle at 86% 84%, rgba(242, 202, 133, 0.24), transparent 48%),
+    linear-gradient(135deg, #271734 0%, #160e21 48%, #291629 100%);
+  box-shadow:
+    0 28px 65px rgba(0, 0, 0, 0.65),
+    0 0 0 1px rgba(246, 207, 145, 0.36),
+    inset 0 1px 1px rgba(255, 245, 232, 0.24),
+    inset 0 -1px 2px rgba(245, 182, 202, 0.14);
+}
+
+.foil-strip {
+  background: linear-gradient(
+    90deg,
+    #b68542 0%,
+    #fce4a8 22%,
+    #f6b6cb 48%,
+    #fff4dc 68%,
+    #d69f54 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 6s linear infinite;
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.glass-panel {
+  background: linear-gradient(155deg, rgba(28, 20, 38, 0.82), rgba(14, 10, 20, 0.88));
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(242, 198, 160, 0.18);
+  box-shadow: 0 12px 38px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 240, 224, 0.08);
+}
+
+.gold-shimmer {
+  background: linear-gradient(110deg, #e7c288 0%, #fff1d0 32%, #f4b7c6 55%, #e5b776 80%, #fff0cc 100%);
+  background-size: 220% auto;
+  animation: shimmer 4.5s linear infinite;
+}
+
+.gold-text {
+  background: linear-gradient(110deg, #f3d29c 0%, #fff4dc 38%, #f8bfd0 68%, #e8bc7d 100%);
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: shimmer 5s linear infinite;
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: 0% center;
+  }
+  100% {
+    background-position: 220% center;
+  }
+}
+
+@keyframes floatSlow {
+  0%, 100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+.animate-float-slow {
+  animation: floatSlow 3.4s ease-in-out infinite;
+}
+
+@keyframes popIn {
+  0% {
+    opacity: 0;
+    transform: scale(0.92) translateY(8px);
+  }
+  100% {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 0.35s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes pulseRing {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(244, 183, 198, 0.45);
+  }
+  50% {
+    box-shadow: 0 0 0 10px rgba(244, 183, 198, 0);
+  }
+}
+
+.pulse-ring {
+  animation: pulseRing 2.2s ease-in-out infinite;
+}
+
+/* Custom sleek range sliders */
+input[type='range'].gold-slider {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+}
+
+input[type='range'].gold-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, rgba(244, 183, 198, 0.25), rgba(235, 195, 130, 0.6));
+}
+
+input[type='range'].gold-slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -6px;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 35%, #fff8eb, #e8bc7d);
+  border: 2px solid #1b1324;
+  box-shadow: 0 0 10px rgba(243, 210, 156, 0.6);
+}
+
+@keyframes confettiFall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 0;
+  }
+  12% {
+    opacity: 0.95;
+  }
+  100% {
+    transform: translateY(105vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+.confetti-piece {
+  position: fixed;
+  top: 0;
+  pointer-events: none;
+  border-radius: 2px;
+  animation: confettiFall linear infinite;
+}
+
+/* Print styling for the Birthday Botox Voucher */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #1a1220 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+}
