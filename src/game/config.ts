@@ -25,11 +25,11 @@ export const POCKETS: Pocket[] = [
 ];
 
 export const DEFAULT_GIFT_CONFIG: GiftConfig = {
-  recipientName: 'Birthday Queen',
+  recipientName: 'Sayang',
   senderName: 'Your Love',
   catName: 'Mochi',
   baseTreatments: 4,
-  birthdayMessage: 'Happy Birthday, my love! Every visit is on me — redeem whenever you wish.',
+  birthdayMessage: 'Happy Birthday, Sayang! Every visit is on me — redeem whenever you wish.',
 };
 
 // Tiers are ONLY revealed on the surprise Botox Voucher at the end of the game!
@@ -47,11 +47,11 @@ export const PRIZE_TIERS: PrizeTier[] = [
     ],
   },
   {
-    id: 'velvet-touch',
-    title: 'Velvet Radiance VIP',
+    id: 'silk-touch',
+    title: 'Silk Radiance VIP',
     subtitle: '1.5+ years of elevated salon pampering',
     minTreatments: 6,
-    badge: 'Velvet VIP',
+    badge: 'Glow VIP',
     perks: [
       'All your earned Birthday Botox Visits',
       'Priority booking & personalized glow consultation',
@@ -218,7 +218,7 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-7',
       number: 7,
-      name: 'Ruby Velvet',
+      name: 'Ruby Pearl',
       treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.68,

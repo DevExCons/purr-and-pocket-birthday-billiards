@@ -6,8 +6,8 @@ import {
 } from './config';
 import { GiftConfig, LifetimeStats, PersistedGameState } from './types';
 
-const STORAGE_KEY = 'velvet_cue_birthday_billiards_v6';
-const STATE_VERSION = 6;
+const STORAGE_KEY = 'birthday_billiards_sayang_v7';
+const STATE_VERSION = 7;
 
 export function parseGiftConfigFromUrl(): Partial<GiftConfig> {
   if (typeof window === 'undefined') return {};

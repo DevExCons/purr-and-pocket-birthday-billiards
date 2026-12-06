@@ -91,9 +91,9 @@ function createFeltTexture(): THREE.CanvasTexture {
   ctx.font = 'italic 600 22px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('VELVET CUE', 0, -6);
+  ctx.fillText('HAPPY BIRTHDAY', 0, -6);
   ctx.font = '500 11px sans-serif';
-  ctx.fillText('BIRTHDAY EDITION', 0, 15);
+  ctx.fillText('SAYANG', 0, 15);
   ctx.restore();
 
   ctx.fillStyle = 'rgba(243, 210, 156, 0.45)';

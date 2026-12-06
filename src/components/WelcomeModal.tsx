@@ -35,13 +35,13 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
 
         <div className="mx-auto mb-3 inline-flex items-center gap-1.5 rounded-full border border-[#f5c88a]/35 bg-[#f5c88a]/12 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-[#f8d7a4]">
           <Sparkles className="h-3 w-3 text-[#f7b2c8]" />
-          Happy Birthday, {giftConfig.recipientName}
+          Birthday Surprise
         </div>
 
-        <h1 className="font-display text-4xl sm:text-5xl font-bold leading-none gold-text">
-          Velvet Cue
+        <h1 className="font-display text-4xl sm:text-5xl font-bold leading-tight gold-text">
+          Happy Birthday, {giftConfig.recipientName}!
         </h1>
-        <p className="mt-1.5 text-xs text-[#dccde0]">
+        <p className="mt-2 text-xs text-[#dccde0]">
           {MAX_SHOTS} shots · Every ball grows your secret gift
         </p>
 
