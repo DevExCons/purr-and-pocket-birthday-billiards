@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import {
+  AnimatePresence,
   animate,
   motion,
   useMotionTemplate,
@@ -145,124 +146,134 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
           transition={{ type: 'spring', stiffness: 180, damping: 20 }}
           className="preserve-3d relative w-full"
         >
-          {/* Flip Wrapper (Front <-> Back) */}
-          <motion.div
-            animate={{ rotateY: flipped ? 180 : 0 }}
-            transition={{ type: 'spring', stiffness: 140, damping: 18 }}
-            onClick={() => setFlipped((f) => !f)}
-            className="preserve-3d relative w-full min-h-[295px] sm:min-h-[310px]"
-          >
-            {/* ==================== FRONT FACE: MINIMAL LUXURY FOIL PASS ==================== */}
-            <div className="foil-card-surface backface-hidden absolute inset-0 overflow-hidden rounded-[26px] p-5 sm:p-6 flex flex-col justify-between">
-              <motion.div
-                style={{ background: glareBg }}
-                className="pointer-events-none absolute inset-0 z-10 rounded-[26px]"
-              />
-              <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full border border-[#f5cd85]/20" />
+          {/* iOS-Proof 3D Flip (swaps cleanly at 90° edge-on so faces NEVER bleed through on Safari!) */}
+          <div onClick={() => setFlipped((f) => !f)} className="relative w-full">
+            <AnimatePresence mode="wait" initial={false}>
+              {!flipped ? (
+                /* ==================== FRONT FACE: MINIMAL LUXURY FOIL PASS ==================== */
+                <motion.div
+                  key="front"
+                  initial={{ rotateY: -90, opacity: 0.4 }}
+                  animate={{ rotateY: 0, opacity: 1 }}
+                  exit={{ rotateY: 90, opacity: 0.4 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="foil-card-surface relative min-h-[295px] sm:min-h-[310px] w-full overflow-hidden rounded-[26px] p-5 sm:p-6 flex flex-col justify-between"
+                >
+                  <motion.div
+                    style={{ background: glareBg }}
+                    className="pointer-events-none absolute inset-0 z-10 rounded-[26px]"
+                  />
+                  <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full border border-[#f5cd85]/20" />
 
-              {/* Top Row: Emblem + Tier Badge + Code */}
-              <div className="relative z-20 flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#f6d393]/30 to-[#f4a8c1]/25 border border-[#f7cf92]/45">
-                    <Cat className="h-4 w-4 text-[#fae2b4]" />
-                  </div>
-                  <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f5cd8b]">
-                    {tier.badge}
-                  </span>
-                </div>
-                <span className="font-mono text-[10px] font-semibold tracking-widest text-[#d9c7e0]">
-                  {voucher.code}
-                </span>
-              </div>
-
-              {/* Centerpiece: Creative Title + Big Foil Visits Counter */}
-              <div className="relative z-20 my-1 text-center">
-                <h2 className="font-display text-3xl sm:text-4xl font-bold gold-text leading-none">
-                  Forever Smooth
-                </h2>
-                <p className="mt-1 text-[11px] uppercase tracking-[0.22em] text-[#f4c6d6]">
-                  Botox Gift Voucher
-                </p>
-
-                <div className="mx-auto mt-3.5 inline-flex items-center gap-3.5 rounded-2xl border border-[#f5cf90]/45 bg-black/30 px-5 py-2.5 backdrop-blur-md">
-                  <span className="font-display text-5xl font-bold leading-none gold-text">
-                    {displayCount}
-                  </span>
-                  <div className="text-left">
-                    <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#fae3b6]">
-                      Botox Visits
+                  {/* Top Row: Emblem + Tier Badge + Code */}
+                  <div className="relative z-20 flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#f6d393]/30 to-[#f4a8c1]/25 border border-[#f7cf92]/45">
+                        <Cat className="h-4 w-4 text-[#fae2b4]" />
+                      </div>
+                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f5cd8b]">
+                        {tier.badge}
+                      </span>
                     </div>
-                    <div className="text-[10px] text-[#cbbbd4]">
-                      {voucher.baseTreatments} base + {voucher.bonusTreatments} potted
+                    <span className="font-mono text-[10px] font-semibold tracking-widest text-[#d9c7e0]">
+                      {voucher.code}
+                    </span>
+                  </div>
+
+                  {/* Centerpiece: Creative Title + Big Foil Visits Counter */}
+                  <div className="relative z-20 my-1 text-center">
+                    <h2 className="font-display text-3xl sm:text-4xl font-bold gold-text leading-none">
+                      Forever Smooth
+                    </h2>
+                    <p className="mt-1 text-[11px] uppercase tracking-[0.22em] text-[#f4c6d6]">
+                      Botox Gift Voucher
+                    </p>
+
+                    <div className="mx-auto mt-3.5 inline-flex items-center gap-3.5 rounded-2xl border border-[#f5cf90]/45 bg-black/35 px-5 py-2.5">
+                      <span className="font-display text-5xl font-bold leading-none gold-text">
+                        {displayCount}
+                      </span>
+                      <div className="text-left">
+                        <div className="text-xs font-bold uppercase tracking-[0.16em] text-[#fae3b6]">
+                          Botox Visits
+                        </div>
+                        <div className="text-[10px] text-[#cbbbd4]">
+                          {voucher.baseTreatments} base + {voucher.bonusTreatments} potted
+                        </div>
+                      </div>
                     </div>
                   </div>
-                </div>
-              </div>
 
-              {/* Bottom Row: Holder Name + Flip */}
-              <div className="relative z-20">
-                <div className="foil-strip mb-2.5 h-[1.5px] w-full rounded-full opacity-70" />
-                <div className="flex items-center justify-between">
-                  <span className="font-display text-xl sm:text-2xl font-bold text-[#fff5e8]">
-                    {voucher.to}
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#f4bfd0]">
-                    <RefreshCw className="h-3 w-3" />
-                    Flip
-                  </span>
-                </div>
-              </div>
-            </div>
-
-            {/* ==================== BACK FACE: SHORT NOTE & SCORECARD ==================== */}
-            <div
-              style={{ transform: 'rotateY(180deg)' }}
-              className="foil-card-surface backface-hidden absolute inset-0 overflow-hidden rounded-[26px] p-5 sm:p-6 flex flex-col justify-between"
-            >
-              <motion.div
-                style={{ background: glareBg }}
-                className="pointer-events-none absolute inset-0 z-10 rounded-[26px]"
-              />
-
-              <div className="relative z-20">
-                <div className="foil-strip h-6 w-full rounded-lg flex items-center justify-between px-3 text-[9px] font-bold uppercase tracking-[0.2em] text-[#1c1024]">
-                  <span>Birthday Pass</span>
-                  <span>{voucher.issuedAt}</span>
-                </div>
-
-                <p className="mt-4 text-sm leading-relaxed text-[#f3e6f2] italic text-center px-1">
-                  &ldquo;{voucher.msg}&rdquo;
-                </p>
-              </div>
-
-              <div className="relative z-20">
-                <div className="grid grid-cols-3 gap-2 text-center">
-                  <div className="rounded-xl bg-black/30 border border-white/10 py-2">
-                    <div className="text-sm font-bold text-[#f7d49a]">{voucher.potted}</div>
-                    <div className="text-[9px] text-[#c7b6cf]">Potted</div>
+                  {/* Bottom Row: Holder Name + Flip */}
+                  <div className="relative z-20">
+                    <div className="foil-strip mb-2.5 h-[1.5px] w-full rounded-full opacity-70" />
+                    <div className="flex items-center justify-between">
+                      <span className="font-display text-xl sm:text-2xl font-bold text-[#fff5e8]">
+                        {voucher.to}
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-medium text-[#f4bfd0]">
+                        <RefreshCw className="h-3 w-3" />
+                        Flip
+                      </span>
+                    </div>
                   </div>
-                  <div className="rounded-xl bg-black/30 border border-white/10 py-2">
-                    <div className="text-sm font-bold text-[#f7b6cb]">{voucher.bestCut}°</div>
-                    <div className="text-[9px] text-[#c7b6cf]">Best Cut</div>
-                  </div>
-                  <div className="rounded-xl bg-black/30 border border-white/10 py-2">
-                    <div className="text-sm font-bold text-amber-200">{voucher.shots}/6</div>
-                    <div className="text-[9px] text-[#c7b6cf]">Shots</div>
-                  </div>
-                </div>
+                </motion.div>
+              ) : (
+                /* ==================== BACK FACE: SHORT NOTE & SCORECARD ==================== */
+                <motion.div
+                  key="back"
+                  initial={{ rotateY: 90, opacity: 0.4 }}
+                  animate={{ rotateY: 0, opacity: 1 }}
+                  exit={{ rotateY: -90, opacity: 0.4 }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                  className="foil-card-surface relative min-h-[295px] sm:min-h-[310px] w-full overflow-hidden rounded-[26px] p-5 sm:p-6 flex flex-col justify-between"
+                >
+                  <motion.div
+                    style={{ background: glareBg }}
+                    className="pointer-events-none absolute inset-0 z-10 rounded-[26px]"
+                  />
 
-                <div className="mt-3 flex items-center justify-between text-[11px] text-[#cbbccf]">
-                  <span>
-                    With love, <strong className="text-[#fae2b4]">{voucher.from}</strong>
-                  </span>
-                  <span className="inline-flex items-center gap-1 text-[10px] text-[#f4bfd0]">
-                    <RefreshCw className="h-3 w-3" />
-                    Flip
-                  </span>
-                </div>
-              </div>
-            </div>
-          </motion.div>
+                  <div className="relative z-20">
+                    <div className="foil-strip h-6 w-full rounded-lg flex items-center justify-between px-3 text-[9px] font-bold uppercase tracking-[0.2em] text-[#1c1024]">
+                      <span>Birthday Pass</span>
+                      <span>{voucher.issuedAt}</span>
+                    </div>
+
+                    <p className="mt-5 text-sm leading-relaxed text-[#f3e6f2] italic text-center px-2">
+                      &ldquo;{voucher.msg}&rdquo;
+                    </p>
+                  </div>
+
+                  <div className="relative z-20 mt-4">
+                    <div className="grid grid-cols-3 gap-2 text-center">
+                      <div className="rounded-xl bg-black/35 border border-white/10 py-2">
+                        <div className="text-sm font-bold text-[#f7d49a]">{voucher.potted}</div>
+                        <div className="text-[9px] text-[#c7b6cf]">Potted</div>
+                      </div>
+                      <div className="rounded-xl bg-black/35 border border-white/10 py-2">
+                        <div className="text-sm font-bold text-[#f7b6cb]">{voucher.bestCut}°</div>
+                        <div className="text-[9px] text-[#c7b6cf]">Best Cut</div>
+                      </div>
+                      <div className="rounded-xl bg-black/35 border border-white/10 py-2">
+                        <div className="text-sm font-bold text-amber-200">{voucher.shots}/6</div>
+                        <div className="text-[9px] text-[#c7b6cf]">Shots</div>
+                      </div>
+                    </div>
+
+                    <div className="mt-3 flex items-center justify-between text-[11px] text-[#cbbccf]">
+                      <span>
+                        With love, <strong className="text-[#fae2b4]">{voucher.from}</strong>
+                      </span>
+                      <span className="inline-flex items-center gap-1 text-[10px] text-[#f4bfd0]">
+                        <RefreshCw className="h-3 w-3" />
+                        Flip
+                      </span>
+                    </div>
+                  </div>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
         </motion.div>
       </div>
 
