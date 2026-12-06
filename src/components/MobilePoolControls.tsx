@@ -56,6 +56,7 @@ export const MobilePoolControls: React.FC<MobilePoolControlsProps> = ({
 
   const handleCuePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (!canShoot) return;
+    soundEngine.unlock();
     e.stopPropagation();
     e.currentTarget.setPointerCapture(e.pointerId);
     pullStartYRef.current = e.clientY;

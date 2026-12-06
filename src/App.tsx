@@ -551,7 +551,12 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
         toastMessage={toast}
         isMoving={isMoving}
         onToggleCamera={handleToggleCamera}
-        onToggleMute={() => setGameState((p) => ({ ...p, muted: !p.muted }))}
+        onToggleMute={() => {
+          const nextMuted = !gameState.muted;
+          soundEngine.setMuted(nextMuted);
+          if (!nextMuted) soundEngine.playCueStrike(0.45);
+          setGameState((p) => ({ ...p, muted: nextMuted }));
+        }}
         onOpenHistory={() => setShowHistory(true)}
         onOpenCustomize={() => setShowCustomize(true)}
         onResetGame={handleResetGame}
@@ -586,6 +591,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
             giftConfig={gameState.giftConfig}
             hasInProgressGame={gameState.shotsTaken > 0}
             onStart={() => {
+              soundEngine.unlock();
               soundEngine.playCatPurrMeow();
               setGameState((prev) => ({ ...prev, phase: 'playing' }));
             }}
