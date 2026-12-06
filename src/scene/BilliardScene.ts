@@ -25,8 +25,8 @@ interface CatRig {
   headGroup: THREE.Group;
   leftEar: THREE.Group;
   rightEar: THREE.Group;
-  leftEye: THREE.Mesh;
-  rightEye: THREE.Mesh;
+  leftEye: THREE.Group;
+  rightEye: THREE.Group;
   rightPaw: THREE.Group;
   tailSegments: THREE.Group[];
   partyHat: THREE.Group;
@@ -105,6 +105,227 @@ function createFeltTexture(): THREE.CanvasTexture {
   texture.colorSpace = THREE.SRGBColorSpace;
   texture.anisotropy = 8;
   return texture;
+}
+
+/**
+ * Procedural fluffy dark grey-brown tabby coat for Mochi's head:
+ * - Warm sandy-grey/taupe cheeks & ears blending into smoky dark charcoal crown/back
+ * - Iconic black tabby "M" forehead markings & dramatic cheek tear-stripes
+ * - Creamy-white chin & muzzle mask (aligned to Three.js SphereGeometry +Z front at u=0.25)
+ */
+function createMochiHeadTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  // Base smoky dark-charcoal tabby fur
+  const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
+  baseGrad.addColorStop(0, '#3a3432');
+  baseGrad.addColorStop(0.32, '#5a5047');
+  baseGrad.addColorStop(0.6, '#968773');
+  baseGrad.addColorStop(1, '#cfc5b6');
+  ctx.fillStyle = baseGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Warm sandy-taupe facial mask centered at +Z (x = 64)
+  const faceX = w * 0.25;
+  const faceGrad = ctx.createRadialGradient(faceX, h * 0.52, 8, faceX, h * 0.52, 76);
+  faceGrad.addColorStop(0, '#c8b89e');
+  faceGrad.addColorStop(0.55, '#9d8d78');
+  faceGrad.addColorStop(1, 'rgba(72, 63, 56, 0)');
+  ctx.fillStyle = faceGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Soft creamy-white muzzle & chin patch
+  const muzzleGrad = ctx.createRadialGradient(faceX, h * 0.62, 4, faceX, h * 0.63, 36);
+  muzzleGrad.addColorStop(0, '#f4efe6');
+  muzzleGrad.addColorStop(0.65, '#e5ddd0');
+  muzzleGrad.addColorStop(1, 'rgba(229, 221, 208, 0)');
+  ctx.fillStyle = muzzleGrad;
+  ctx.beginPath();
+  ctx.arc(faceX, h * 0.63, 38, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Pale cream rings right around Mochi's wide kitten eyes
+  ctx.fillStyle = 'rgba(242, 235, 222, 0.72)';
+  ctx.beginPath();
+  ctx.ellipse(faceX - 18, h * 0.48, 12, 10, 0, 0, Math.PI * 2);
+  ctx.ellipse(faceX + 18, h * 0.48, 12, 10, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Dark charcoal tabby "M" stripes on forehead & crown
+  ctx.strokeStyle = '#221e1e';
+  ctx.lineCap = 'round';
+
+  // Center 3 forehead stripes sweeping up over crown
+  for (const offset of [-11, 0, 11]) {
+    ctx.lineWidth = offset === 0 ? 4.2 : 3.6;
+    ctx.beginPath();
+    ctx.moveTo(faceX + offset, h * 0.43);
+    ctx.quadraticCurveTo(faceX + offset * 0.75, h * 0.28, faceX + offset * 0.45, h * 0.1);
+    ctx.stroke();
+  }
+  // Outer "M" arches above brows
+  for (const side of [-1, 1]) {
+    ctx.lineWidth = 3.5;
+    ctx.beginPath();
+    ctx.moveTo(faceX + side * 22, h * 0.41);
+    ctx.quadraticCurveTo(faceX + side * 16, h * 0.27, faceX + side * 8, h * 0.16);
+    ctx.stroke();
+
+    // Classic tabby tear-stripes sweeping back from outer eye corners across cheeks
+    ctx.lineWidth = 3.2;
+    ctx.beginPath();
+    ctx.moveTo(faceX + side * 26, h * 0.5);
+    ctx.quadraticCurveTo(faceX + side * 42, h * 0.54, faceX + side * 56, h * 0.51);
+    ctx.stroke();
+
+    ctx.lineWidth = 2.6;
+    ctx.beginPath();
+    ctx.moveTo(faceX + side * 24, h * 0.56);
+    ctx.quadraticCurveTo(faceX + side * 40, h * 0.62, faceX + side * 54, h * 0.6);
+    ctx.stroke();
+  }
+
+  // Dark back-of-head swirled mackerel tabby stripes
+  ctx.strokeStyle = 'rgba(28, 25, 26, 0.7)';
+  for (let i = 0; i < 6; i++) {
+    const sy = 50 + i * 28;
+    ctx.lineWidth = 5;
+    ctx.beginPath();
+    ctx.moveTo(135, sy);
+    ctx.quadraticCurveTo(192, sy + (i % 2 === 0 ? 12 : -10), 252, sy + 4);
+    ctx.stroke();
+  }
+
+  // Fluffy fur hair strokes across the coat
+  for (let i = 0; i < 650; i++) {
+    const fx = Math.random() * w;
+    const fy = Math.random() * h;
+    ctx.strokeStyle =
+      i % 3 === 0
+        ? 'rgba(255, 248, 236, 0.14)'
+        : i % 3 === 1
+          ? 'rgba(34, 29, 28, 0.16)'
+          : 'rgba(155, 138, 114, 0.14)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy);
+    ctx.lineTo(fx + (Math.random() - 0.5) * 4, fy + 5 + Math.random() * 5);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Procedural fluffy smoky charcoal & silver-brown tabby torso coat with creamy-white front chest
+ */
+function createMochiBodyTexture(): THREE.CanvasTexture {
+  const w = 256;
+  const h = 256;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  // Fluffy charcoal-grey/brown tabby base
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#363233');
+  grad.addColorStop(0.45, '#544c47');
+  grad.addColorStop(0.85, '#7e7368');
+  grad.addColorStop(1, '#c8bfb2');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Dark swirled classic tabby blotches & stripes along flanks & back
+  ctx.strokeStyle = 'rgba(26, 23, 24, 0.72)';
+  ctx.lineCap = 'round';
+  for (let i = 0; i < 9; i++) {
+    const y = 32 + i * 24;
+    ctx.lineWidth = 7 + (i % 3) * 2;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(85, y + 18, 175, y - 16, w, y + 6);
+    ctx.stroke();
+  }
+
+  // Soft smoky silver-taupe tabby highlights between dark stripes
+  ctx.strokeStyle = 'rgba(164, 150, 134, 0.32)';
+  for (let i = 0; i < 7; i++) {
+    const y = 44 + i * 26;
+    ctx.lineWidth = 4.5;
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.bezierCurveTo(90, y - 12, 180, y + 14, w, y);
+    ctx.stroke();
+  }
+
+  // Creamy-white fluffy chest & belly centered on +Z front (x = 64)
+  const frontX = w * 0.25;
+  const chestGrad = ctx.createRadialGradient(frontX, h * 0.54, 8, frontX, h * 0.56, 56);
+  chestGrad.addColorStop(0, '#eee8de');
+  chestGrad.addColorStop(0.58, '#d4cab9');
+  chestGrad.addColorStop(1, 'rgba(92, 82, 74, 0)');
+  ctx.fillStyle = chestGrad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Fluffy fur hair strokes
+  for (let i = 0; i < 700; i++) {
+    const fx = Math.random() * w;
+    const fy = Math.random() * h;
+    ctx.strokeStyle = i % 2 === 0 ? 'rgba(245, 238, 228, 0.13)' : 'rgba(24, 21, 22, 0.18)';
+    ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    ctx.moveTo(fx, fy);
+    ctx.lineTo(fx + (Math.random() - 0.5) * 4, fy + 7);
+    ctx.stroke();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+/**
+ * Iconic bold black-ringed tabby leg & paw texture (matches Mochi's striped front legs!)
+ */
+function createMochiStripedLegTexture(): THREE.CanvasTexture {
+  const w = 128;
+  const h = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = w;
+  canvas.height = h;
+  const ctx = canvas.getContext('2d')!;
+
+  const grad = ctx.createLinearGradient(0, 0, 0, h);
+  grad.addColorStop(0, '#6e6459');
+  grad.addColorStop(0.5, '#b6a892');
+  grad.addColorStop(0.85, '#ddd3c0');
+  grad.addColorStop(1, '#ece4d5');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, w, h);
+
+  // Crisp black tiger rings wrapping down the leg
+  ctx.fillStyle = '#201d1d';
+  for (const y of [16, 36, 56, 76, 94]) {
+    ctx.beginPath();
+    ctx.moveTo(0, y);
+    ctx.quadraticCurveTo(w * 0.5, y + 6, w, y);
+    ctx.lineTo(w, y + 8);
+    ctx.quadraticCurveTo(w * 0.5, y + 14, 0, y + 8);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
 }
 
 function createBallTexture(ball: BallState): THREE.CanvasTexture {
@@ -804,95 +1025,158 @@ export class BilliardScene {
     bodyGroup.position.y = 0.1;
     root.add(bodyGroup);
 
-    const furMat = new THREE.MeshStandardMaterial({
-      color: '#fbf0e2',
-      roughness: 0.65,
-      metalness: 0.04,
+    // Mochi's authentic fluffy grey-brown tabby materials!
+    const headFurMat = new THREE.MeshStandardMaterial({
+      map: createMochiHeadTexture(),
+      roughness: 0.84,
+      metalness: 0.02,
     });
-    const caramelPatchMat = new THREE.MeshStandardMaterial({
-      color: '#e6b894',
-      roughness: 0.68,
+    const bodyFurMat = new THREE.MeshStandardMaterial({
+      map: createMochiBodyTexture(),
+      roughness: 0.86,
+      metalness: 0.02,
     });
-    const pinkMat = new THREE.MeshStandardMaterial({
-      color: '#f39cb2',
-      roughness: 0.5,
+    const stripedLegMat = new THREE.MeshStandardMaterial({
+      map: createMochiStripedLegTexture(),
+      roughness: 0.82,
+      metalness: 0.02,
     });
-    const eyeMat = new THREE.MeshStandardMaterial({
-      color: '#1b1322',
-      roughness: 0.1,
-      metalness: 0.3,
+    const creamRuffMat = new THREE.MeshStandardMaterial({
+      color: '#e8e0d2',
+      roughness: 0.88,
+      metalness: 0.02,
     });
+    const sandyFurMat = new THREE.MeshStandardMaterial({
+      color: '#b7a58d',
+      roughness: 0.85,
+      metalness: 0.02,
+    });
+    const darkCharcoalMat = new THREE.MeshStandardMaterial({
+      color: '#342f2e',
+      roughness: 0.86,
+      metalness: 0.02,
+    });
+    const innerEarCreamMat = new THREE.MeshStandardMaterial({
+      color: '#dfd0b8',
+      roughness: 0.82,
+    });
+    const noseMat = new THREE.MeshStandardMaterial({
+      color: '#8f5d57',
+      roughness: 0.42,
+    });
+    const eyelinerMat = new THREE.MeshStandardMaterial({
+      color: '#181416',
+      roughness: 0.35,
+    });
+    const irisMat = new THREE.MeshStandardMaterial({
+      color: '#aeb58d', // Mochi's wide pale olive-hazel kitten eyes!
+      roughness: 0.12,
+      metalness: 0.15,
+    });
+    const pupilMat = new THREE.MeshBasicMaterial({ color: '#110f12' });
+    const pawPadMat = new THREE.MeshStandardMaterial({ color: '#5c4b49', roughness: 0.65 });
 
-    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.22, 22, 18), furMat);
-    torso.scale.set(0.95, 1.18, 1.02);
-    torso.position.y = 0.2;
+    // Plush, fluffy round kitten torso with tabby coat
+    const torso = new THREE.Mesh(new THREE.SphereGeometry(0.24, 24, 20), bodyFurMat);
+    torso.scale.set(1.02, 1.12, 1.08);
+    torso.position.y = 0.21;
     torso.castShadow = true;
     bodyGroup.add(torso);
 
-    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.14, 16, 14), furMat);
-    chest.position.set(0, 0.21, 0.15);
+    // Fluffy creamy-white chest ruff
+    const chest = new THREE.Mesh(new THREE.SphereGeometry(0.145, 18, 14), creamRuffMat);
+    chest.scale.set(1.08, 0.95, 0.88);
+    chest.position.set(0, 0.22, 0.16);
     bodyGroup.add(chest);
 
+    // Subtle soft rose-gold birthday collar + bell
     const collar = new THREE.Mesh(
-      new THREE.TorusGeometry(0.135, 0.02, 10, 24),
-      new THREE.MeshStandardMaterial({ color: '#e6769c', roughness: 0.4 })
+      new THREE.TorusGeometry(0.142, 0.017, 10, 24),
+      new THREE.MeshStandardMaterial({ color: '#d87a98', roughness: 0.42 })
     );
     collar.rotation.x = Math.PI / 2 + 0.18;
-    collar.position.set(0, 0.37, 0.03);
+    collar.position.set(0, 0.36, 0.04);
     bodyGroup.add(collar);
 
     const bell = new THREE.Mesh(
-      new THREE.SphereGeometry(0.034, 14, 12),
+      new THREE.SphereGeometry(0.03, 14, 12),
       new THREE.MeshStandardMaterial({ color: '#f3cc7c', roughness: 0.2, metalness: 0.9 })
     );
-    bell.position.set(0, 0.34, 0.17);
+    bell.position.set(0, 0.33, 0.18);
     bodyGroup.add(bell);
 
-    const leftPaw = new THREE.Mesh(new THREE.SphereGeometry(0.068, 14, 12), furMat);
-    leftPaw.scale.set(0.9, 0.65, 1.25);
-    leftPaw.position.set(-0.1, 0.05, 0.19);
+    // Striped tabby left front leg + creamy-beige kitten paw
+    const leftLeg = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.11, 8, 12), stripedLegMat);
+    leftLeg.position.set(-0.105, 0.1, 0.175);
+    leftLeg.rotation.x = 0.24;
+    bodyGroup.add(leftLeg);
+
+    const leftPaw = new THREE.Mesh(new THREE.SphereGeometry(0.064, 14, 12), creamRuffMat);
+    leftPaw.scale.set(0.95, 0.62, 1.2);
+    leftPaw.position.set(-0.105, 0.048, 0.21);
     bodyGroup.add(leftPaw);
 
+    // Striped tabby right front leg (waves excitedly when you score!)
     const rightPaw = new THREE.Group();
-    rightPaw.position.set(0.11, 0.16, 0.15);
-    const pawArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.048, 0.1, 8, 12), furMat);
-    pawArm.position.set(0, -0.06, 0.04);
-    pawArm.rotation.x = 0.4;
+    rightPaw.position.set(0.115, 0.17, 0.155);
+    const pawArm = new THREE.Mesh(new THREE.CapsuleGeometry(0.052, 0.115, 8, 12), stripedLegMat);
+    pawArm.position.set(0, -0.065, 0.045);
+    pawArm.rotation.x = 0.42;
     rightPaw.add(pawArm);
-    const pawPad = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), pinkMat);
-    pawPad.position.set(0, -0.1, 0.09);
+    const rightPawTip = new THREE.Mesh(new THREE.SphereGeometry(0.058, 12, 10), creamRuffMat);
+    rightPawTip.scale.set(0.95, 0.68, 1.12);
+    rightPawTip.position.set(0, -0.115, 0.092);
+    rightPaw.add(rightPawTip);
+    const pawPad = new THREE.Mesh(new THREE.SphereGeometry(0.025, 10, 10), pawPadMat);
+    pawPad.position.set(0, -0.115, 0.125);
     rightPaw.add(pawPad);
     bodyGroup.add(rightPaw);
 
+    // ==================== MOCHI'S FLUFFY TABBY KITTEN HEAD ====================
     const headGroup = new THREE.Group();
-    headGroup.position.set(0, 0.49, 0.04);
+    headGroup.position.set(0, 0.48, 0.05);
     bodyGroup.add(headGroup);
 
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.19, 22, 18), furMat);
-    head.scale.set(1.08, 0.96, 1.0);
+    const head = new THREE.Mesh(new THREE.SphereGeometry(0.195, 26, 22), headFurMat);
+    head.scale.set(1.12, 0.94, 0.98);
     head.castShadow = true;
     headGroup.add(head);
 
-    const patch = new THREE.Mesh(new THREE.SphereGeometry(0.12, 16, 14), caramelPatchMat);
-    patch.position.set(0.07, 0.09, 0.04);
-    headGroup.add(patch);
+    // Fluffy sandy-grey cheek ruffs (gives Mochi that super fluffy kitten silhouette!)
+    for (const side of [-1, 1]) {
+      const fluffCheek = new THREE.Mesh(new THREE.SphereGeometry(0.088, 14, 12), sandyFurMat);
+      fluffCheek.scale.set(1.15, 0.78, 0.82);
+      fluffCheek.position.set(side * 0.145, -0.045, 0.065);
+      headGroup.add(fluffCheek);
+    }
 
+    // Soft creamy-white kitten whisker pads & chin
+    for (const side of [-1, 1]) {
+      const muzzlePad = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 10), creamRuffMat);
+      muzzlePad.scale.set(1.1, 0.82, 0.85);
+      muzzlePad.position.set(side * 0.036, -0.042, 0.165);
+      headGroup.add(muzzlePad);
+    }
+
+    // Big, wide triangular kitten ears with dark charcoal backs/rims & sandy-cream tufts
     const makeEar = (side: -1 | 1) => {
       const earGroup = new THREE.Group();
-      earGroup.position.set(side * 0.125, 0.145, -0.01);
-      earGroup.rotation.z = -side * 0.24;
+      earGroup.position.set(side * 0.14, 0.135, -0.01);
+      earGroup.rotation.z = -side * 0.34;
+      earGroup.rotation.y = side * 0.16;
 
-      const outer = new THREE.Mesh(
-        new THREE.ConeGeometry(0.068, 0.145, 4),
-        side === 1 ? caramelPatchMat : furMat
-      );
+      // Dark outer ear shell
+      const outer = new THREE.Mesh(new THREE.ConeGeometry(0.084, 0.175, 4), darkCharcoalMat);
       outer.rotation.y = Math.PI / 4;
-      outer.position.y = 0.05;
+      outer.scale.set(1.12, 1.0, 0.65);
+      outer.position.y = 0.065;
       earGroup.add(outer);
 
-      const inner = new THREE.Mesh(new THREE.ConeGeometry(0.038, 0.095, 4), pinkMat);
+      // Warm sandy-cream inner ear fluff
+      const inner = new THREE.Mesh(new THREE.ConeGeometry(0.056, 0.125, 4), innerEarCreamMat);
       inner.rotation.y = Math.PI / 4;
-      inner.position.set(0, 0.04, 0.02);
+      inner.scale.set(1.05, 1.0, 0.55);
+      inner.position.set(0, 0.052, 0.024);
       earGroup.add(inner);
 
       return earGroup;
@@ -902,98 +1186,128 @@ export class BilliardScene {
     const rightEar = makeEar(1);
     headGroup.add(leftEar, rightEar);
 
-    const leftEye = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 12), eyeMat);
-    leftEye.position.set(-0.075, 0.02, 0.165);
-    const leftShine = new THREE.Mesh(
-      new THREE.SphereGeometry(0.012, 8, 8),
-      new THREE.MeshBasicMaterial({ color: '#ffffff' })
-    );
-    leftShine.position.set(-0.01, 0.012, 0.028);
-    leftEye.add(leftShine);
+    // Big expressive olive-hazel kitten eyes with crisp black eyeliner rings & catchlights!
+    const makeMochiEye = (side: -1 | 1) => {
+      const eyeGroup = new THREE.Group();
+      eyeGroup.position.set(side * 0.078, 0.022, 0.166);
 
-    const rightEye = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 12), eyeMat);
-    rightEye.position.set(0.075, 0.02, 0.165);
-    const rightShine = leftShine.clone();
-    rightEye.add(rightShine);
+      // Black eyeliner rim
+      const liner = new THREE.Mesh(new THREE.TorusGeometry(0.042, 0.007, 10, 22), eyelinerMat);
+      liner.position.z = 0.006;
+      eyeGroup.add(liner);
 
+      // Pale olive-hazel iris
+      const iris = new THREE.Mesh(new THREE.SphereGeometry(0.04, 16, 14), irisMat);
+      iris.scale.set(1.0, 1.04, 0.72);
+      eyeGroup.add(iris);
+
+      // Wide curious dark pupil
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.022, 14, 12), pupilMat);
+      pupil.scale.set(0.88, 1.08, 0.5);
+      pupil.position.z = 0.022;
+      eyeGroup.add(pupil);
+
+      // Primary + secondary bright white catchlights
+      const shineBig = new THREE.Mesh(
+        new THREE.SphereGeometry(0.011, 8, 8),
+        new THREE.MeshBasicMaterial({ color: '#ffffff' })
+      );
+      shineBig.position.set(-0.012, 0.014, 0.032);
+      eyeGroup.add(shineBig);
+
+      const shineSmall = new THREE.Mesh(
+        new THREE.SphereGeometry(0.0055, 8, 8),
+        new THREE.MeshBasicMaterial({ color: '#ffffff' })
+      );
+      shineSmall.position.set(0.012, -0.01, 0.032);
+      eyeGroup.add(shineSmall);
+
+      return eyeGroup;
+    };
+
+    const leftEye = makeMochiEye(-1);
+    const rightEye = makeMochiEye(1);
     headGroup.add(leftEye, rightEye);
 
-    const cheekL = new THREE.Mesh(new THREE.SphereGeometry(0.028, 10, 10), pinkMat);
-    cheekL.scale.set(1.2, 0.6, 0.5);
-    cheekL.position.set(-0.115, -0.025, 0.148);
-    const cheekR = cheekL.clone();
-    cheekR.position.x = 0.115;
-    headGroup.add(cheekL, cheekR);
-
-    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.02, 10, 10), pinkMat);
-    nose.scale.set(1.2, 0.85, 0.8);
-    nose.position.set(0, -0.018, 0.186);
+    // Dusty-terracotta kitten nose with dark outline
+    const nose = new THREE.Mesh(new THREE.SphereGeometry(0.021, 10, 10), noseMat);
+    nose.scale.set(1.25, 0.85, 0.8);
+    nose.position.set(0, -0.018, 0.192);
     headGroup.add(nose);
 
-    // Cute smiling cat "w" mouth under the nose
-    const mouthMat = new THREE.MeshBasicMaterial({ color: '#4c3240' });
-    const smileL = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.004, 6, 12, Math.PI), mouthMat);
-    smileL.position.set(-0.018, -0.038, 0.18);
+    // Cute cat "w" mouth
+    const mouthMat = new THREE.MeshBasicMaterial({ color: '#3b2b2c' });
+    const smileL = new THREE.Mesh(new THREE.TorusGeometry(0.016, 0.0038, 6, 12, Math.PI), mouthMat);
+    smileL.position.set(-0.016, -0.038, 0.186);
     smileL.rotation.z = Math.PI;
     const smileR = smileL.clone();
-    smileR.position.x = 0.018;
+    smileR.position.x = 0.016;
     headGroup.add(smileL, smileR);
 
-    const whiskerMat = new THREE.MeshBasicMaterial({ color: '#d4c3b2' });
+    // Long bright-white wispy kitten whiskers + cute brow whiskers!
+    const whiskerMat = new THREE.MeshBasicMaterial({ color: '#f7f3ec' });
     for (const side of [-1, 1]) {
-      for (const angle of [-0.14, 0.02, 0.18]) {
-        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.003, 0.002, 0.14, 6), whiskerMat);
+      for (const angle of [-0.22, -0.06, 0.09, 0.24]) {
+        const w = new THREE.Mesh(new THREE.CylinderGeometry(0.0024, 0.0014, 0.18, 6), whiskerMat);
         w.rotation.z = Math.PI / 2 + side * angle;
-        w.position.set(side * 0.14, -0.022 + angle * 0.05, 0.15);
+        w.rotation.y = -side * 0.18;
+        w.position.set(side * 0.145, -0.036 + angle * 0.045, 0.155);
         headGroup.add(w);
       }
+      // Cute long white brow whiskers above each eye
+      const brow = new THREE.Mesh(new THREE.CylinderGeometry(0.002, 0.001, 0.09, 5), whiskerMat);
+      brow.rotation.z = side * -0.55;
+      brow.position.set(side * 0.085, 0.095, 0.145);
+      headGroup.add(brow);
     }
 
+    // Mini tilted birthday party hat tucked neatly so Mochi's tabby forehead "M" shines!
     const partyHat = new THREE.Group();
-    partyHat.position.set(-0.03, 0.18, 0.02);
-    partyHat.rotation.z = 0.22;
-    partyHat.rotation.x = 0.08;
+    partyHat.position.set(0.01, 0.185, -0.02);
+    partyHat.rotation.z = -0.12;
+    partyHat.rotation.x = -0.06;
 
     const hatCone = new THREE.Mesh(
-      new THREE.ConeGeometry(0.082, 0.21, 18),
+      new THREE.ConeGeometry(0.062, 0.155, 18),
       new THREE.MeshStandardMaterial({
         color: '#f29cb8',
         roughness: 0.28,
         metalness: 0.45,
       })
     );
-    hatCone.position.y = 0.1;
+    hatCone.position.y = 0.075;
     partyHat.add(hatCone);
 
     const hatBrim = new THREE.Mesh(
-      new THREE.TorusGeometry(0.082, 0.016, 10, 20),
+      new THREE.TorusGeometry(0.062, 0.013, 10, 20),
       new THREE.MeshStandardMaterial({ color: '#f3cf86', roughness: 0.25, metalness: 0.8 })
     );
     hatBrim.rotation.x = Math.PI / 2;
     partyHat.add(hatBrim);
 
     const pomPom = new THREE.Mesh(
-      new THREE.SphereGeometry(0.034, 12, 10),
+      new THREE.SphereGeometry(0.026, 12, 10),
       new THREE.MeshStandardMaterial({ color: '#fff4dc', roughness: 0.7 })
     );
-    pomPom.position.y = 0.215;
+    pomPom.position.y = 0.16;
     partyHat.add(pomPom);
 
     headGroup.add(partyHat);
 
+    // Plush, fluffy ringed tabby tail!
     const tailSegments: THREE.Group[] = [];
     let parent: THREE.Object3D = bodyGroup;
     for (let i = 0; i < 4; i++) {
       const seg = new THREE.Group();
       if (i === 0) {
-        seg.position.set(0.14, 0.12, -0.17);
+        seg.position.set(0.15, 0.12, -0.18);
         seg.rotation.x = -0.35;
       } else {
         seg.position.set(0, 0.11, 0);
       }
       const piece = new THREE.Mesh(
-        new THREE.CapsuleGeometry(0.034 - i * 0.004, 0.09, 8, 10),
-        i >= 2 ? caramelPatchMat : furMat
+        new THREE.CapsuleGeometry(0.044 - i * 0.004, 0.095, 8, 10),
+        i % 2 === 0 ? darkCharcoalMat : stripedLegMat
       );
       piece.position.y = 0.055;
       seg.add(piece);
@@ -1574,10 +1888,10 @@ export class BilliardScene {
     cat.headGroup.rotation.y = THREE.MathUtils.lerp(cat.headGroup.rotation.y, targetYaw, dt * 5);
     cat.headGroup.rotation.x = THREE.MathUtils.lerp(cat.headGroup.rotation.x, targetPitch, dt * 5);
 
-    const earTwitch = Math.sin(elapsed * 3.1) > 0.94 ? 0.18 : 0;
+    const earTwitch = Math.sin(elapsed * 3.1) > 0.94 ? 0.16 : 0;
     const moodPerk = cat.mood === 'happy' || cat.mood === 'ecstatic' || cat.mood === 'paw' ? 0.12 : 0;
-    cat.leftEar.rotation.z = 0.24 - moodPerk + earTwitch;
-    cat.rightEar.rotation.z = -0.24 + moodPerk - earTwitch * 0.5;
+    cat.leftEar.rotation.z = 0.34 - moodPerk + earTwitch;
+    cat.rightEar.rotation.z = -0.34 + moodPerk - earTwitch * 0.5;
 
     cat.blinkTimer -= dt;
     if (cat.blinkTimer <= 0) {

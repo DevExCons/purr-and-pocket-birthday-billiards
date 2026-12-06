@@ -1,6 +1,7 @@
 import React, { useRef, useState } from 'react';
 import { motion } from 'framer-motion';
 import { Cat, Check, Move, Sparkles } from 'lucide-react';
+import { soundEngine } from '../game/sound';
 
 interface MobilePoolControlsProps {
   isMoving: boolean;
@@ -103,6 +104,9 @@ export const MobilePoolControls: React.FC<MobilePoolControlsProps> = ({
     const dy = e.clientY - lastWheelYRef.current;
     lastWheelYRef.current = e.clientY;
     setWheelOffset((prev) => (prev + dy) % 24);
+    if (Math.abs(dy) >= 2) {
+      soundEngine.playAimTick();
+    }
     // Razor-sharp fine rotation: ~0.16 deg per pixel
     onNudgeAngleRad(dy * 0.0028);
   };

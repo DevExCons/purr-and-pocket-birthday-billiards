@@ -10,6 +10,8 @@ export interface PhysicsEvents {
   ballHit: number; // max impact speed this step
   cushionHit: number; // max cushion speed this step
   pottedBalls: { ball: BallState; pocket: Pocket; cushionBeforePot: boolean }[];
+  scratchedNow: boolean;
+  totalRollingSpeed: number;
   autoNudgedBall: BallState | null;
 }
 
@@ -88,6 +90,8 @@ export function stepBilliardPhysics(
     ballHit: 0,
     cushionHit: 0,
     pottedBalls: [],
+    scratchedNow: false,
+    totalRollingSpeed: 0,
     autoNudgedBall: null,
   };
 
@@ -151,6 +155,7 @@ export function stepBilliardPhysics(
 
           if (ball.number === 0) {
             tracker.scratched = true;
+            events.scratchedNow = true;
           } else {
             const bounced = (tracker.ballCushionBounces[ball.id] ?? 0) > 0;
             tracker.pottedDuringShot.push({ ball, pocket, bankShot: bounced });
@@ -305,6 +310,14 @@ export function stepBilliardPhysics(
       if (events.autoNudgedBall) break;
     }
   }
+
+  let rollingSum = 0;
+  for (const b of balls) {
+    if (!b.potted) {
+      rollingSum += Math.hypot(b.vx, b.vz);
+    }
+  }
+  events.totalRollingSpeed = rollingSum;
 
   return events;
 }

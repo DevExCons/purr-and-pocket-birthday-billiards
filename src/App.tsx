@@ -352,8 +352,11 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
         if (events.cushionHit > 0.08) {
           soundEngine.playCushionThud(events.cushionHit);
         }
+        if (events.scratchedNow) {
+          soundEngine.playScratchDrop();
+        }
         for (const p of events.pottedBalls) {
-          soundEngine.playPocketChime(Boolean(p.ball.crown));
+          soundEngine.playPocketDrop(Boolean(p.ball.crown));
           scene.spawnPocketSparkles(p.pocket.x, p.pocket.z, Boolean(p.ball.crown));
           scene.setCatMood(p.ball.crown ? 'ecstatic' : 'happy', 2.4);
           confetti({
@@ -364,6 +367,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
             disableForReducedMotion: true,
           });
         }
+        soundEngine.updateRollingSound(events.totalRollingSpeed);
         if (events.autoNudgedBall) {
           soundEngine.playCatPurrMeow();
           scene.setCatMood('paw', 2.6);
@@ -376,6 +380,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
           (b) => b.potted && (b.dropProgress ?? 1) < 0.98
         );
         if (!areBallsMoving(liveBallsRef.current) && !anyDropping) {
+          soundEngine.updateRollingSound(0);
           finalizeShot();
         }
       }
