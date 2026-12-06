@@ -58,7 +58,7 @@ export interface AimPreview {
   hitChancePct: number;
   aimedPocketId: number | null;
   isBankShot: boolean;
-  difficultyLabel: 'Purr-fect' | 'Sweet Angle' | 'Tricky Cut' | 'High Risk' | 'Wild Shot';
+  difficultyLabel: 'Locked In' | 'Sweet Angle' | 'Tricky Cut' | 'High Risk' | 'Wild Shot';
 }
 
 export interface ShotRecord {

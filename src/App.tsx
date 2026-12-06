@@ -2,9 +2,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import confetti from 'canvas-confetti';
 import { AnimatePresence } from 'framer-motion';
 import { CelebrationModal } from './components/CelebrationModal';
-import { ControlBar } from './components/ControlBar';
 import { CustomizeModal } from './components/CustomizeModal';
 import { HudOverlay } from './components/HudOverlay';
+import { MobilePoolControls } from './components/MobilePoolControls';
 import { ShotHistoryDrawer } from './components/ShotHistoryDrawer';
 import { VoucherPage } from './components/VoucherPage';
 import { WelcomeModal } from './components/WelcomeModal';
@@ -72,9 +72,8 @@ export function App() {
 
 function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => void }) {
   const [gameState, setGameState] = useState<PersistedGameState>(() => loadPersistedState());
-  const [powerPct, setPowerPct] = useState<number>(64);
+  const [pullPowerPct, setPullPowerPct] = useState<number>(0);
   const [isMoving, setIsMoving] = useState<boolean>(false);
-  const [hoveredBall, setHoveredBall] = useState<BallState | null>(null);
   const [catMessage, setCatMessage] = useState<string>(() =>
     CAT_DIALOGUE.welcome(loadPersistedState().giftConfig.catName)
   );
@@ -85,7 +84,6 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
   } | null>(null);
   const [showHistory, setShowHistory] = useState(false);
   const [showCustomize, setShowCustomize] = useState(false);
-  const [previewVoucher, setPreviewVoucher] = useState(false);
 
   const canvasContainerRef = useRef<HTMLDivElement | null>(null);
   const sceneRef = useRef<BilliardScene | null>(null);
@@ -106,7 +104,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
   stateRef.current = gameState;
 
   const showToast = useCallback(
-    (title: string, subtitle: string, tone: 'gold' | 'rose' | 'teal' = 'gold', durationMs = 2600) => {
+    (title: string, subtitle: string, tone: 'gold' | 'rose' | 'teal' = 'gold', durationMs = 2400) => {
       setToast({ title, subtitle, tone });
       if (toastTimerRef.current) window.clearTimeout(toastTimerRef.current);
       toastTimerRef.current = window.setTimeout(() => setToast(null), durationMs);
@@ -172,10 +170,10 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
 
     const pottedCount = tracker.pottedDuringShot.length;
     const bonusNotes: string[] = [];
-    let treatmentsThisShot = 0;
+    let bonusEarnedThisShot = 0;
 
     let nextStreak = curState.streak;
-    let nextPurr = curState.purrCharge;
+    let nextCharge = curState.purrCharge;
 
     const anyBank = tracker.pottedDuringShot.some((p) => p.bankShot);
     const sharpCut =
@@ -185,23 +183,15 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
 
     if (pottedCount > 0) {
       nextStreak += 1;
-      // Exactly +1 Botox Visit per ball she pots (honest, clear, rewarding!)
-      treatmentsThisShot = pottedCount;
+      // +1 per ball potted — completely spoiler-free until the grand reveal!
+      bonusEarnedThisShot = pottedCount;
 
-      if (anyBank) {
-        bonusNotes.push('Bank Shot Magic!');
-      }
-      if (sharpCut) {
-        bonusNotes.push(`Sharp ${tracker.firstHitCutAngleDeg}° Cut!`);
-      }
-      if (comboPot) {
-        bonusNotes.push(`Double Pot (+${pottedCount} Visits!)`);
-      }
-      if (tracker.autoNudged) {
-        bonusNotes.push(`${curState.giftConfig.catName} Paw Tap!`);
-      }
+      if (anyBank) bonusNotes.push('Bank Shot Magic!');
+      if (sharpCut) bonusNotes.push(`Sharp ${tracker.firstHitCutAngleDeg}° Cut!`);
+      if (comboPot) bonusNotes.push(`Double Pot (+${pottedCount}!)`);
+      if (tracker.autoNudged) bonusNotes.push(`${curState.giftConfig.catName} Paw Tap!`);
 
-      nextPurr = Math.min(3, nextPurr + 1);
+      nextCharge = Math.min(3, nextCharge + 1);
       sceneRef.current?.setCatMood(wonJackpot || comboPot ? 'ecstatic' : 'happy', 3.2);
       setCatMessage(
         wonJackpot
@@ -213,29 +203,29 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
 
       showToast(
         wonJackpot
-          ? `CROWN BALL! +${treatmentsThisShot} Botox Visit${treatmentsThisShot === 1 ? '' : 's'}`
-          : `+${treatmentsThisShot} Botox Visit${treatmentsThisShot === 1 ? '' : 's'}!`,
+          ? `CROWN BALL! +${bonusEarnedThisShot} Secret Bonus`
+          : `+${bonusEarnedThisShot} Mystery Gift Bonus!`,
         bonusNotes.length > 0
           ? bonusNotes.join(' · ')
           : tracker.pottedDuringShot.map((p) => `#${p.ball.number} ${p.ball.name}`).join(', '),
         wonJackpot ? 'gold' : 'rose',
-        3000
+        2600
       );
     } else {
       nextStreak = 0;
-      nextPurr = Math.min(3, nextPurr + 1);
+      nextCharge = Math.min(3, nextCharge + 1);
       sceneRef.current?.setCatMood('oops', 2.0);
       setCatMessage(
         tracker.scratched ? pickRandom(CAT_DIALOGUE.scratch) : pickRandom(CAT_DIALOGUE.miss)
       );
       if (tracker.scratched) {
-        showToast('Cue Ball Scratch!', 'Place the cue ball anywhere on the felt for your next shot.', 'teal', 2600);
+        showToast('Cue Ball Scratch!', 'Drag on the felt to place it anywhere.', 'teal', 2400);
       }
     }
 
     const nextShotsTaken = curState.shotsTaken + 1;
-    const remainingPrizeBalls = ballsCopy.filter((b) => !b.potted && b.number !== 0).length;
-    const roundComplete = nextShotsTaken >= curState.maxShots || remainingPrizeBalls === 0;
+    const remainingBalls = ballsCopy.filter((b) => !b.potted && b.number !== 0).length;
+    const roundComplete = nextShotsTaken >= curState.maxShots || remainingBalls === 0;
 
     const shotRecord: ShotRecord = {
       shotNumber: nextShotsTaken,
@@ -256,18 +246,18 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
       highStakes: meta.highStakes,
       scratch: tracker.scratched,
       streakAfter: nextStreak,
-      treatmentsEarned: treatmentsThisShot,
+      treatmentsEarned: bonusEarnedThisShot,
       bonusNotes,
       timestamp: Date.now(),
     };
 
-    const nextBonusTotal = curState.bonusTreatments + treatmentsThisShot;
+    const nextBonusTotal = curState.bonusTreatments + bonusEarnedThisShot;
     const baseTreatments = Math.max(MIN_BASE_TREATMENTS, curState.giftConfig.baseTreatments);
-    const nextTotalTreatments = baseTreatments + nextBonusTotal;
+    const nextTotalVisits = baseTreatments + nextBonusTotal;
 
     const nextLifetime = {
       gamesPlayed: curState.lifetimeStats.gamesPlayed + (roundComplete ? 1 : 0),
-      bestTotalTreatments: Math.max(curState.lifetimeStats.bestTotalTreatments, nextTotalTreatments),
+      bestTotalTreatments: Math.max(curState.lifetimeStats.bestTotalTreatments, nextTotalVisits),
       totalBallsPotted: curState.lifetimeStats.totalBallsPotted + pottedCount,
       bestCutAngleDeg: Math.max(
         curState.lifetimeStats.bestCutAngleDeg,
@@ -294,7 +284,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
       balls: ballsCopy,
       bonusTreatments: nextBonusTotal,
       streak: nextStreak,
-      purrCharge: nextPurr,
+      purrCharge: nextCharge,
       luckyPawActive: false,
       autoNudgeUsed: prev.autoNudgeUsed || tracker.autoNudged,
       ballInHand: roundComplete ? false : ballInHand,
@@ -327,9 +317,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
           aimAngle: confirm ? getSuggestedAimAngle(nextBalls) : prev.aimAngle,
         }));
       },
-      onBallHover: (ball) => {
-        setHoveredBall((prev) => (prev?.id === ball?.id ? prev : ball));
-      },
+      onBallHover: () => {},
     });
 
     sceneRef.current = scene;
@@ -397,13 +385,13 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
     scene.setCameraMode(gameState.cameraMode);
     scene.updateAimDisplay(aimPreview, {
       visible: gameState.phase === 'playing' && !isMoving && gameState.shotsTaken < gameState.maxShots,
-      powerPct,
+      powerPct: pullPowerPct,
       ballInHand: gameState.ballInHand,
       luckyPawActive: gameState.luckyPawActive,
     });
-  }, [gameState, aimPreview, powerPct, isMoving]);
+  }, [gameState, aimPreview, pullPowerPct, isMoving]);
 
-  const handleShoot = useCallback(() => {
+  const handleStrikeWithPower = useCallback((powerPct: number) => {
     const curState = stateRef.current;
     if (
       isMovingRef.current ||
@@ -424,8 +412,9 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
       curState.luckyPawActive
     );
 
-    const power01 = powerPct / 100;
-    const speed = 1.65 + power01 * 5.85;
+    const clampedPct = Math.max(15, Math.min(100, powerPct));
+    const power01 = clampedPct / 100;
+    const speed = 1.6 + power01 * 5.95;
     cue.vx = Math.cos(curState.aimAngle) * speed;
     cue.vz = Math.sin(curState.aimAngle) * speed;
 
@@ -433,18 +422,20 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
     lastShotMetaRef.current = {
       aimAngleDeg: (curState.aimAngle * 180) / Math.PI,
       predictedChancePct: preview.hitChancePct,
-      powerPct,
+      powerPct: clampedPct,
       luckyPawUsed: curState.luckyPawActive,
       highStakes: curState.stakesMode === 'high-stakes',
     };
 
     isMovingRef.current = true;
     setIsMoving(true);
+    setPullPowerPct(0);
     soundEngine.playCueStrike(power01);
-    sceneRef.current?.triggerCueStrike(powerPct);
+    sceneRef.current?.triggerCueStrike(clampedPct);
     sceneRef.current?.setCatMood('watching', 3.0);
-  }, [powerPct]);
+  }, []);
 
+  // Desktop keyboard fallback (arrows to aim, Space for medium-strong strike)
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (showCustomize || gameState.phase !== 'playing') return;
@@ -456,20 +447,14 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
       } else if (e.key === 'ArrowRight') {
         e.preventDefault();
         setGameState((prev) => ({ ...prev, aimAngle: prev.aimAngle + (e.shiftKey ? 0.06 : 0.014) }));
-      } else if (e.key === 'ArrowUp') {
-        e.preventDefault();
-        setPowerPct((p) => Math.min(100, p + 5));
-      } else if (e.key === 'ArrowDown') {
-        e.preventDefault();
-        setPowerPct((p) => Math.max(18, p - 5));
       } else if (e.key === ' ' && !gameState.ballInHand) {
         e.preventDefault();
-        handleShoot();
+        handleStrikeWithPower(68);
       }
     };
     window.addEventListener('keydown', onKeyDown);
     return () => window.removeEventListener('keydown', onKeyDown);
-  }, [gameState.phase, gameState.ballInHand, showCustomize, handleShoot]);
+  }, [gameState.phase, gameState.ballInHand, showCustomize, handleStrikeWithPower]);
 
   const handleToggleCamera = () => {
     setGameState((prev) => {
@@ -485,10 +470,10 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
     sceneRef.current?.setCatMood('paw', 2.8);
     setCatMessage(pickRandom(CAT_DIALOGUE.luckyPawOn));
     showToast(
-      `${gameState.giftConfig.catName}'s Lucky Paw Active!`,
-      '+20% Hit Chance & magical pocket charm on this shot!',
+      `${gameState.giftConfig.catName}'s Lucky Paw!`,
+      '+20% Hit Chance & magical pocket luck on this shot!',
       'gold',
-      2400
+      2200
     );
     setGameState((prev) => ({
       ...prev,
@@ -496,22 +481,6 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
       luckyPawActive: true,
       luckyPawUsesCount: prev.luckyPawUsesCount + 1,
     }));
-  };
-
-  const handleToggleStakes = () => {
-    if (isMoving) return;
-    setGameState((prev) => {
-      const next = prev.stakesMode === 'standard' ? 'high-stakes' : 'standard';
-      showToast(
-        next === 'high-stakes' ? 'Pro Precision Mode' : 'Birthday Mode',
-        next === 'high-stakes'
-          ? 'Tighter pro pockets (-12% hit chance) for an extra angle challenge!'
-          : 'Balanced birthday pocket odds restored.',
-        next === 'high-stakes' ? 'rose' : 'teal',
-        2100
-      );
-      return { ...prev, stakesMode: next };
-    });
   };
 
   const handleStartReposition = () => {
@@ -534,12 +503,12 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
   const handleResetGame = () => {
     isMovingRef.current = false;
     setIsMoving(false);
+    setPullPowerPct(0);
     const fresh = createFreshGameState(gameState.lifetimeStats, gameState.giftConfig, true);
     liveBallsRef.current = fresh.balls.map((b) => ({ ...b }));
     setGameState(fresh);
-    setPreviewVoucher(false);
     setCatMessage(CAT_DIALOGUE.welcome(fresh.giftConfig.catName));
-    showToast('Fresh 6-Shot Birthday Round!', '4 guaranteed visits (1 full year) + 1 per ball!', 'teal', 2200);
+    showToast('Fresh 6-Shot Round!', 'Drag to aim, pull down & release the cue!', 'teal', 2200);
   };
 
   const handleSaveGiftConfig = (nextConfig: GiftConfig) => {
@@ -555,14 +524,13 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
 
   return (
     <div className="relative h-full w-full overflow-hidden">
-      {/* Full-viewport interactive 3D Three.js Billiard Lounge — clean, unobstructed balls */}
+      {/* Full-viewport interactive 3D Three.js Billiard Table */}
       <div ref={canvasContainerRef} className="fixed inset-0 z-10 h-full w-full" />
 
-      {/* Live Gamified HUD */}
+      {/* Minimal Spoiler-Free Top HUD */}
       <HudOverlay
         state={gameState}
         aimPreview={aimPreview}
-        hoveredBall={hoveredBall}
         catMessage={catMessage}
         toastMessage={toast}
         isMoving={isMoving}
@@ -571,33 +539,30 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
         onOpenHistory={() => setShowHistory(true)}
         onOpenCustomize={() => setShowCustomize(true)}
         onResetGame={handleResetGame}
-        onActivateLuckyPaw={handleActivateLuckyPaw}
-        onToggleStakes={handleToggleStakes}
-        onStartReposition={handleStartReposition}
-        onOpenVoucher={() => setPreviewVoucher(true)}
       />
 
-      {/* Bottom Aiming & Shot Power Control Bar */}
+      {/* Native 8-Ball Pool Mobile Edge Controls (Left Fine-Aim Wheel + Right Pull-to-Shoot Cue) */}
       {gameState.phase === 'playing' && (
-        <ControlBar
-          powerPct={powerPct}
+        <MobilePoolControls
           isMoving={isMoving}
           ballInHand={gameState.ballInHand}
           shotsLeft={gameState.maxShots - gameState.shotsTaken}
-          aimPreview={aimPreview}
-          onPowerChange={setPowerPct}
-          onNudgeAngle={(deltaDeg) =>
-            setGameState((prev) => ({
-              ...prev,
-              aimAngle: prev.aimAngle + (deltaDeg * Math.PI) / 180,
-            }))
+          pullPowerPct={pullPowerPct}
+          luckyCharge={gameState.purrCharge}
+          luckyPawActive={gameState.luckyPawActive}
+          repositionsLeft={gameState.repositionsLeft}
+          onPullPowerChange={setPullPowerPct}
+          onStrikeWithPower={handleStrikeWithPower}
+          onNudgeAngleRad={(deltaRad) =>
+            setGameState((prev) => ({ ...prev, aimAngle: prev.aimAngle + deltaRad }))
           }
-          onShoot={handleShoot}
+          onActivateLuckyPaw={handleActivateLuckyPaw}
+          onStartReposition={handleStartReposition}
           onConfirmPlacement={handleConfirmPlacement}
         />
       )}
 
-      {/* Animated Modals with Framer Motion AnimatePresence */}
+      {/* Animated Modals (Surprise Botox Voucher ONLY reveals at end of game!) */}
       <AnimatePresence>
         {gameState.phase === 'welcome' && (
           <WelcomeModal
@@ -612,12 +577,12 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
           />
         )}
 
-        {(gameState.phase === 'celebration' || previewVoucher) && (
+        {gameState.phase === 'celebration' && (
           <CelebrationModal
             key="celebration"
             state={gameState}
-            isPreviewOnly={gameState.phase !== 'celebration'}
-            onClose={() => setPreviewVoucher(false)}
+            isPreviewOnly={false}
+            onClose={() => {}}
             onPlayAgain={handleResetGame}
             onOpenVoucherUrl={onOpenVoucherUrl}
           />

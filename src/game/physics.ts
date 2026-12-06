@@ -610,7 +610,7 @@ export function computeAimPreview(
   const hitChancePct = Math.round(Math.max(5, Math.min(99, chance)));
 
   let difficultyLabel: AimPreview['difficultyLabel'] = 'Wild Shot';
-  if (hitChancePct >= 80) difficultyLabel = 'Purr-fect';
+  if (hitChancePct >= 80) difficultyLabel = 'Locked In';
   else if (hitChancePct >= 62) difficultyLabel = 'Sweet Angle';
   else if (hitChancePct >= 42) difficultyLabel = 'Tricky Cut';
   else if (hitChancePct >= 22) difficultyLabel = 'High Risk';

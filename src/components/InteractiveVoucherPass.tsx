@@ -126,7 +126,7 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
       try {
         await navigator.share({
           title: `Forever Smooth, Forever Yours — ${voucher.totalTreatments} Botox Visits`,
-          text: `${voucher.to} unlocked ${voucher.totalTreatments} Botox Visits in Purr & Pocket!`,
+          text: `${voucher.to} unlocked ${voucher.totalTreatments} Botox Visits in Velvet Cue!`,
           url: voucherUrl,
         });
         return;
@@ -147,7 +147,7 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
         className="inline-flex items-center gap-2 rounded-full border border-[#f5cd85]/45 bg-[#1a1026]/80 px-4 py-1.5 text-[11px] font-bold uppercase tracking-[0.2em] text-[#fae0ab] backdrop-blur-md shadow-[0_6px_24px_rgba(0,0,0,0.4)]"
       >
         <Crown className="h-3.5 w-3.5 text-[#f7b2c7]" />
-        Official Birthday Glow Pass
+        Birthday Surprise Unlocked
       </motion.div>
 
       {/* Interactive 3D Metallic Foil Pass Container */}
@@ -191,7 +191,7 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
                   </div>
                   <div className="text-left">
                     <div className="text-[10px] font-bold uppercase tracking-[0.22em] text-[#f5cd8b]">
-                      Purr &amp; Glow Atelier
+                      Birthday Glow Atelier
                     </div>
                     <div className="text-[11px] text-[#d5c3dc]">{tier.title}</div>
                   </div>

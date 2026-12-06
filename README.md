@@ -1,6 +1,6 @@
-# Purr & Pocket — Birthday Glow Pass Billiards
+# Velvet Cue — Birthday Billiards
 
-An interactive 3D Three.js + Framer Motion birthday billiard game featuring an animated 3D cat companion (**Mochi**), real ghost-ball & cut-angle billiard physics, guaranteed 10+ Botox treatment rewards (`+1` per potted ball), stateful persistence, native vertical portrait mobile layout, and a self-contained shareable 3D metallic foil **Redeemable Voucher URL** (`/?voucher=...`).
+An interactive 3D Three.js + Framer Motion mobile-first birthday billiard game featuring an animated 3D cat companion (**Mochi**), 8-Ball Pool pull-back-and-release cue controls, a left-edge fine-aim wheel, real ghost-ball & cut-angle physics, stateful persistence, and a surprise 3D metallic foil birthday voucher reveal with a shareable **Redeemable Voucher URL** (`/?voucher=...`).
 
 ## Quick Start
 

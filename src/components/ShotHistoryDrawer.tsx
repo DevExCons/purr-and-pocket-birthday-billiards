@@ -9,7 +9,7 @@ interface ShotHistoryDrawerProps {
 }
 
 export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onClose }) => {
-  const prizeBalls = state.balls.filter((b) => b.number !== 0);
+  const balls = state.balls.filter((b) => b.number !== 0);
 
   return (
     <motion.div
@@ -25,13 +25,13 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
         exit={{ x: '100%' }}
         transition={{ type: 'spring', stiffness: 280, damping: 28 }}
         onClick={(e) => e.stopPropagation()}
-        className="glass-panel flex h-full w-full max-w-[380px] flex-col p-5 overflow-y-auto"
+        className="glass-panel flex h-full w-full max-w-[360px] flex-col p-5 overflow-y-auto"
       >
         <div className="flex items-center justify-between border-b border-white/10 pb-3">
           <div className="flex items-center gap-2">
             <History className="h-4 w-4 text-[#f6cb8a]" />
             <h3 className="font-display text-2xl font-bold text-[#fff4e6]">
-              Game State &amp; Ball Tracker
+              Scorecard &amp; Balls
             </h3>
           </div>
           <button
@@ -42,13 +42,11 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
           </button>
         </div>
 
-        {/* Lifetime Stats */}
+        {/* Spoiler-free Stats */}
         <div className="mt-4 grid grid-cols-3 gap-2 text-center">
           <div className="rounded-xl bg-white/[0.04] border border-white/10 p-2">
-            <div className="text-sm font-bold text-[#f7d294]">
-              {state.lifetimeStats.bestTotalTreatments}
-            </div>
-            <div className="text-[10px] text-[#c3b3cb]">Best Visits</div>
+            <div className="text-sm font-bold text-[#f7d294]">+{state.bonusTreatments}</div>
+            <div className="text-[10px] text-[#c3b3cb]">Gift Bonus</div>
           </div>
           <div className="rounded-xl bg-white/[0.04] border border-white/10 p-2">
             <div className="text-sm font-bold text-[#f7b5ca]">
@@ -64,14 +62,14 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
           </div>
         </div>
 
-        {/* 10 Treatment Balls (+1 Each) */}
+        {/* 10 Table Balls */}
         <div className="mt-5">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#f3ca8c]">
             <Sparkles className="h-3.5 w-3.5" />
-            10 Glow Balls (+1 Visit Each)
+            Table Balls (+1 Mystery Bonus Each)
           </div>
           <div className="mt-2 space-y-1.5">
-            {prizeBalls.map((ball) => (
+            {balls.map((ball) => (
               <div
                 key={ball.id}
                 className={`flex items-center justify-between rounded-xl border px-3 py-2 text-xs ${
@@ -95,7 +93,7 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
                   </div>
                 </div>
                 <div className="flex items-center gap-1.5 shrink-0">
-                  <span className="font-bold text-[#f8d79e]">+{ball.treatmentBonus}</span>
+                  <span className="font-bold text-[#f8d79e]">+1</span>
                   {ball.potted ? (
                     <CheckCircle2 className="h-3.5 w-3.5 text-emerald-300" />
                   ) : (
@@ -116,7 +114,7 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
 
           {state.shotHistory.length === 0 ? (
             <p className="mt-2 text-xs text-[#b8a9c2]">
-              No shots taken yet — aim on the velvet table and strike your first ball!
+              No shots yet — drag on the table to aim, then pull down &amp; release the cue!
             </p>
           ) : (
             <div className="mt-2 space-y-2">
@@ -132,9 +130,7 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
                         shot.treatmentsEarned > 0 ? 'text-emerald-300' : 'text-[#b7a5bf]'
                       }`}
                     >
-                      {shot.treatmentsEarned > 0
-                        ? `+${shot.treatmentsEarned} Visit${shot.treatmentsEarned === 1 ? '' : 's'}`
-                        : 'No pot'}
+                      {shot.treatmentsEarned > 0 ? `+${shot.treatmentsEarned} Bonus` : 'No pot'}
                     </span>
                   </div>
                   <div className="mt-1 flex flex-wrap gap-1.5 text-[10px] text-[#c7b7cf]">
@@ -142,7 +138,6 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
                     <span>· {shot.predictedChancePct}% odds</span>
                     <span>· {shot.powerPct}% power</span>
                     {shot.luckyPawUsed && <span className="text-amber-300">· Lucky Paw</span>}
-                    {shot.highStakes && <span className="text-rose-300">· Bold +2</span>}
                   </div>
                   {shot.bonusNotes.length > 0 && (
                     <div className="mt-1 text-[10px] text-[#f7d598]">

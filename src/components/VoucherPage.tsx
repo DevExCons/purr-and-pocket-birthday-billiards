@@ -28,7 +28,7 @@ export const VoucherPage: React.FC<VoucherPageProps> = ({ voucher, onPlayGame })
               className="gold-shimmer inline-flex items-center gap-1.5 rounded-2xl px-5 py-2.5 text-xs font-bold text-[#1c1124] transition cursor-pointer"
             >
               <Gamepad2 className="h-4 w-4" />
-              Play Purr &amp; Pocket
+              Play Velvet Cue
             </motion.button>
           }
         />

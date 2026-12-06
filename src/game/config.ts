@@ -30,12 +30,13 @@ export const DEFAULT_GIFT_CONFIG: GiftConfig = {
   catName: 'Mochi',
   baseTreatments: 4,
   birthdayMessage:
-    'Happy Birthday, my love! Here is your official passport to effortless radiance, smooth mornings, and endless pampering. Every Botox visit is on me — redeem whenever you wish!',
+    'Happy Birthday, my love! Surprise — your birthday gift is an official Botox & Glow Pass! Every visit is on me — redeem whenever you wish!',
 };
 
+// Tiers are ONLY revealed on the surprise Botox Voucher at the end of the game!
 export const PRIZE_TIERS: PrizeTier[] = [
   {
-    id: 'purr-glow',
+    id: 'glow-pass',
     title: '1-Year Glow Pass',
     subtitle: 'A full year of guaranteed radiance',
     minTreatments: 4,
@@ -43,7 +44,7 @@ export const PRIZE_TIERS: PrizeTier[] = [
     perks: [
       '4 Guaranteed Birthday Botox Visits (a full year!)',
       'Champagne toast & celebration on arrival',
-      'Purr-approved forehead kiss included',
+      'Birthday dinner & flowers included',
     ],
   },
   {
@@ -55,7 +56,7 @@ export const PRIZE_TIERS: PrizeTier[] = [
     perks: [
       'All your earned Birthday Botox Visits',
       'Priority booking & personalized glow consultation',
-      'Post-treatment matcha, pastry & flowers date',
+      'Post-visit matcha, pastry & flowers date',
     ],
   },
   {
@@ -66,7 +67,7 @@ export const PRIZE_TIERS: PrizeTier[] = [
     badge: 'Salon Elite',
     perks: [
       '2+ Years of Deluxe Botox Visits',
-      'Complimentary hydrating silk serum glow boost',
+      'Complimentary hydrating silk glow add-on',
       'Romantic candlelit Birthday Dinner celebration',
     ],
   },
@@ -104,9 +105,8 @@ export function getNextTier(totalTreatments: number): PrizeTier | null {
 }
 
 /**
- * Curated initial constellation of 10 treatment balls (+1 each!) + pearl cue ball.
- * Positioned deliberately across varied cut angles, side-pocket lines,
- * corner approaches, and bank-shot opportunities.
+ * Curated constellation of 10 mystery gift balls + pearl cue ball.
+ * Zero Botox spoilers during gameplay — every ball potted adds +1 to the hidden birthday gift!
  */
 export function createInitialBalls(): BallState[] {
   return [
@@ -128,8 +128,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-1',
       number: 1,
-      name: 'Forehead Kiss',
-      treatmentLabel: '+1 Glow Treatment',
+      name: 'Rose Pearl',
+      treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.14,
       color: '#f7b7c8',
@@ -143,8 +143,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-2',
       number: 2,
-      name: 'Cat-Eye Lift',
-      treatmentLabel: '+1 Glow Treatment',
+      name: 'Amethyst',
+      treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.2,
       color: '#c9a6f0',
@@ -158,8 +158,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-3',
       number: 3,
-      name: 'Velvet Brow',
-      treatmentLabel: '+1 Glow Treatment',
+      name: 'Aqua Mint',
+      treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.26,
       color: '#7cd4c8',
@@ -173,8 +173,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-4',
       number: 4,
-      name: 'Glow Drop',
-      treatmentLabel: '+1 Glow Treatment',
+      name: 'Coral Sunset',
+      treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.34,
       color: '#f59e8b',
@@ -188,8 +188,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-5',
       number: 5,
-      name: 'Smooth Magic',
-      treatmentLabel: '+1 Glow Treatment',
+      name: 'Sapphire',
+      treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.42,
       color: '#8ab4f8',
@@ -203,8 +203,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-6',
       number: 6,
-      name: 'Champagne Dew',
-      treatmentLabel: '+1 Glow Treatment',
+      name: 'Champagne',
+      treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.5,
       color: '#f2c97d',
@@ -219,8 +219,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-7',
       number: 7,
-      name: 'Silk Radiance',
-      treatmentLabel: '+1 Glow Treatment',
+      name: 'Ruby Velvet',
+      treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.6,
       color: '#e66c96',
@@ -235,8 +235,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-8',
       number: 8,
-      name: 'Pearl Elixir',
-      treatmentLabel: '+1 Glow Treatment',
+      name: 'Emerald',
+      treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.68,
       color: '#46c2a8',
@@ -251,8 +251,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-9',
       number: 9,
-      name: 'Golden Ampoule',
-      treatmentLabel: '+1 Glow Treatment',
+      name: 'Orchid',
+      treatmentLabel: '+1 Mystery Bonus',
       treatmentBonus: 1,
       difficulty: 0.76,
       color: '#d98ef5',
@@ -267,8 +267,8 @@ export function createInitialBalls(): BallState[] {
     {
       id: 'ball-10',
       number: 10,
-      name: 'Royal Crown Ball',
-      treatmentLabel: '+1 Royal Glow Treatment',
+      name: 'Royal Crown',
+      treatmentLabel: '+1 Royal Bonus',
       treatmentBonus: 1,
       difficulty: 0.84,
       color: '#eab95c',
@@ -283,49 +283,50 @@ export function createInitialBalls(): BallState[] {
   ];
 }
 
+// Completely spoiler-free birthday cat reactions during gameplay!
 export const CAT_DIALOGUE = {
-  welcome: (catName: string) => `${catName} chalked the cue! 4 visits guaranteed +1 per ball potted!`,
+  welcome: (catName: string) => `${catName} chalked the cue! Pull back the cue & release to shoot!`,
   aimingHigh: [
-    'Ooh, purr-fect line! Tap it smooth for +1 visit!',
+    'Ooh, clean line! Pull back & let it fly!',
     'My whiskers tingle — that pocket is yours!',
-    'Silky angle! Another visit is practically glowing!',
+    'Silky angle! Smooth release!',
   ],
   aimingMedium: [
-    'Nice cut angle! Steady paws...',
-    'Classy billiard angle! Trust the ghost ball.',
-    'Want my Lucky Paw for extra pocket charm?',
+    'Nice cut angle! Trust the ghost ball.',
+    'Classy angle! Use the left wheel to fine-tune.',
+    'Want my Lucky Paw for extra pocket luck?',
   ],
   aimingHard: [
     'Spicy cut angle! Bold birthday energy!',
-    'Tight pocket on that one — activate Lucky Paw?',
+    'Tight pocket — tap Lucky Paw for +20% charm?',
     'A bank shot or sharp cut? Show me magic!',
   ],
   potNormal: [
-    'PURR-FECT POT! +1 Botox Visit unlocked!',
-    'Meow-velous shot! Smooth as silk!',
+    'BOOM! +1 added to your birthday surprise!',
+    'Clean pocket! Your mystery gift just grew!',
     'Pocketed with style! Birthday queen energy!',
   ],
   potJackpot: [
-    'ROYAL CROWN BALL!! *happy cat backflip*',
-    'CROWN GLOW UNLOCKED! Purring at max volume!',
+    'ROYAL CROWN BALL!! *happy cat hop*',
+    'WHAT A SHOT! Your secret gift is glowing!',
   ],
   potBank: [
-    'OFF THE CUSHION?! Billiard geometry goddess!',
-    'BANK SHOT MAGIC! Pure billiard class!',
+    'OFF THE CUSHION?! Billiard geometry queen!',
+    'BANK SHOT MAGIC! Incredible angle!',
   ],
   miss: [
-    'So close! Every shot charges my Purr Meter!',
-    'Tricky roll — try a fresh angle or my Lucky Paw!',
-    'Still guaranteed 4+ visits (a full year)! Next angle!',
+    'So close! Every shot charges Lucky Paw!',
+    'Tricky roll — try a fresh angle next!',
+    'Almost had it! Line up the next shot!',
   ],
   scratch: [
-    'Oops, cue ball took a spa dip! Place it anywhere you like!',
+    'Cue ball took a dip! Tap anywhere to place it!',
   ],
   luckyPawOn: [
     'Lucky Paw READY! +20% pocket charm active!',
   ],
   autoNudge: [
-    'Boop! My paw tapped that ball right in for +1!',
+    'Boop! My paw tapped that ball right in!',
   ],
 };
 

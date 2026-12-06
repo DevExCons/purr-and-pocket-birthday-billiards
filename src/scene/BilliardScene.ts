@@ -91,9 +91,9 @@ function createFeltTexture(): THREE.CanvasTexture {
   ctx.font = 'italic 600 22px Georgia, serif';
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  ctx.fillText('PURR & GLOW', 0, -6);
+  ctx.fillText('VELVET CUE', 0, -6);
   ctx.font = '500 11px sans-serif';
-  ctx.fillText('BIRTHDAY SALON', 0, 15);
+  ctx.fillText('BIRTHDAY EDITION', 0, 15);
   ctx.restore();
 
   ctx.fillStyle = 'rgba(243, 210, 156, 0.45)';
@@ -1088,38 +1088,41 @@ export class BilliardScene {
     group.add(this.candleLight);
     group.add(cupcake);
 
-    // Luxury Rose-Gold "Glow Elixir / Botox Ampoule" crystal bottle
-    const bottle = new THREE.Group();
-    bottle.position.set(0.11, 0.03, -0.04);
+    // Mini Wrapped Birthday Mystery Gift Box with Gold Ribbon (zero spoiler!)
+    const giftBox = new THREE.Group();
+    giftBox.position.set(0.12, 0.03, -0.04);
+    giftBox.rotation.y = 0.35;
 
-    const glassMat = new THREE.MeshPhysicalMaterial({
-      color: '#f9d5e2',
-      roughness: 0.08,
-      metalness: 0.16,
-      transparent: true,
-      opacity: 0.82,
-      clearcoat: 1.0,
-    });
-    const vialBody = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.068, 0.21, 18), glassMat);
-    vialBody.position.y = 0.105;
-    bottle.add(vialBody);
-
-    const vialLabel = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.064, 0.066, 0.085, 18),
-      new THREE.MeshStandardMaterial({ color: '#f3cb85', roughness: 0.28, metalness: 0.75 })
+    const boxBody = new THREE.Mesh(
+      new THREE.BoxGeometry(0.145, 0.13, 0.145),
+      new THREE.MeshStandardMaterial({ color: '#e88aa9', roughness: 0.32, metalness: 0.18 })
     );
-    vialLabel.position.y = 0.105;
-    bottle.add(vialLabel);
+    boxBody.position.y = 0.065;
+    boxBody.castShadow = true;
+    giftBox.add(boxBody);
 
-    const vialNeck = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.036, 0.055, 14), brassMat);
-    vialNeck.position.y = 0.235;
-    bottle.add(vialNeck);
+    const boxLid = new THREE.Mesh(
+      new THREE.BoxGeometry(0.158, 0.032, 0.158),
+      new THREE.MeshStandardMaterial({ color: '#f3a4be', roughness: 0.28, metalness: 0.22 })
+    );
+    boxLid.position.y = 0.135;
+    giftBox.add(boxLid);
 
-    const vialCap = new THREE.Mesh(new THREE.SphereGeometry(0.034, 14, 12), brassMat);
-    vialCap.position.y = 0.28;
-    bottle.add(vialCap);
+    const ribbonA = new THREE.Mesh(new THREE.BoxGeometry(0.162, 0.155, 0.024), brassMat);
+    ribbonA.position.y = 0.078;
+    const ribbonB = new THREE.Mesh(new THREE.BoxGeometry(0.024, 0.155, 0.162), brassMat);
+    ribbonB.position.y = 0.078;
+    giftBox.add(ribbonA, ribbonB);
 
-    group.add(bottle);
+    const bowL = new THREE.Mesh(new THREE.TorusGeometry(0.028, 0.008, 8, 14), brassMat);
+    bowL.position.set(-0.02, 0.165, 0);
+    bowL.rotation.y = 0.4;
+    const bowR = bowL.clone();
+    bowR.position.x = 0.02;
+    bowR.rotation.y = -0.4;
+    giftBox.add(bowL, bowR);
+
+    group.add(giftBox);
     this.scene.add(group);
   }
 
@@ -1464,11 +1467,12 @@ export class BilliardScene {
         this.camera.updateProjectionMatrix();
       }
       if (mode === 'lounge') {
-        this.desiredCamPos.set(-4.65, 7.35, -0.18);
-        this.desiredCamLook.set(0.08, 0.0, -0.16);
+        // Now that bottom bar is gone, table fills the tall phone viewport richly!
+        this.desiredCamPos.set(-4.35, 6.95, -0.15);
+        this.desiredCamLook.set(-0.08, 0.0, -0.14);
       } else if (mode === 'overhead') {
-        this.desiredCamPos.set(-0.95, 8.85, -0.14);
-        this.desiredCamLook.set(0.04, 0.0, -0.14);
+        this.desiredCamPos.set(-0.85, 8.35, -0.12);
+        this.desiredCamLook.set(-0.05, 0.0, -0.12);
       } else {
         const backX = this.currentCuePos.x - Math.cos(this.lastAimAngle) * 2.2;
         const backZ = this.currentCuePos.z - Math.sin(this.lastAimAngle) * 2.2;

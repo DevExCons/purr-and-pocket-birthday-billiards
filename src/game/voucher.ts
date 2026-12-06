@@ -109,7 +109,7 @@ export function parseVoucherFromUrl(): VoucherPayload | null {
       totalTreatments,
       baseTreatments,
       bonusTreatments,
-      tierId: String(parsed.tierId || 'purr-glow'),
+      tierId: String(parsed.tierId || 'glow-pass'),
       potted: Math.max(0, Math.min(10, Math.round(parsed.potted ?? 0))),
       shots: Math.max(0, Math.min(10, Math.round(parsed.shots ?? 6))),
       bestCut: Math.max(0, Math.min(89, Math.round(parsed.bestCut ?? 0))),
