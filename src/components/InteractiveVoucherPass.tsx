@@ -17,7 +17,6 @@ import {
   RefreshCw,
   Share2,
 } from 'lucide-react';
-import { getUnlockedTier } from '../game/config';
 import { generateVoucherUrl, VoucherPayload } from '../game/voucher';
 
 interface InteractiveVoucherPassProps {
@@ -40,7 +39,6 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
   const [displayCount, setDisplayCount] = useState(0);
   const cardRef = useRef<HTMLDivElement | null>(null);
 
-  const tier = getUnlockedTier(voucher.totalTreatments);
   const voucherUrl = generateVoucherUrl(voucher);
 
   // Smooth spring-driven 3D pointer/touch tilt
@@ -118,8 +116,8 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Forever Smooth — ${voucher.totalTreatments} Botox Visits`,
-          text: `${voucher.to}'s Birthday Botox Voucher`,
+          title: `Birthday Gift — ${voucher.totalTreatments} Botox Visits`,
+          text: `${voucher.to}'s Botox Pass`,
           url: voucherUrl,
         });
         return;
@@ -165,28 +163,23 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
                   />
                   <div className="pointer-events-none absolute -right-12 -top-12 h-36 w-36 rounded-full border border-[#f5cd85]/20" />
 
-                  {/* Top Row: Emblem + Tier Badge + Code */}
+                  {/* Top Row: Emblem + Code */}
                   <div className="relative z-20 flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#f6d393]/30 to-[#f4a8c1]/25 border border-[#f7cf92]/45">
-                        <Cat className="h-4 w-4 text-[#fae2b4]" />
-                      </div>
-                      <span className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#f5cd8b]">
-                        {tier.badge}
-                      </span>
+                    <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#f6d393]/30 to-[#f4a8c1]/25 border border-[#f7cf92]/45">
+                      <Cat className="h-4 w-4 text-[#fae2b4]" />
                     </div>
                     <span className="font-mono text-[10px] font-semibold tracking-widest text-[#d9c7e0]">
                       {voucher.code}
                     </span>
                   </div>
 
-                  {/* Centerpiece: Creative Title + Big Foil Visits Counter */}
+                  {/* Centerpiece: Clean Title + Big Foil Visits Counter */}
                   <div className="relative z-20 my-1 text-center">
                     <h2 className="font-display text-3xl sm:text-4xl font-bold gold-text leading-none">
-                      Forever Smooth
+                      Birthday Gift
                     </h2>
-                    <p className="mt-1 text-[11px] uppercase tracking-[0.22em] text-[#f4c6d6]">
-                      Botox Gift Voucher
+                    <p className="mt-1.5 text-[11px] uppercase tracking-[0.24em] text-[#f4c6d6]">
+                      Botox Pass
                     </p>
 
                     <div className="mx-auto mt-3.5 inline-flex items-center gap-3.5 rounded-2xl border border-[#f5cf90]/45 bg-black/35 px-5 py-2.5">
