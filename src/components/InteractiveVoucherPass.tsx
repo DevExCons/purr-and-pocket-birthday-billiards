@@ -253,10 +253,7 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
                       </div>
                     </div>
 
-                    <div className="mt-3 flex items-center justify-between text-[11px] text-[#cbbccf]">
-                      <span>
-                        With love, <strong className="text-[#fae2b4]">{voucher.from}</strong>
-                      </span>
+                    <div className="mt-3 flex items-center justify-end text-[11px] text-[#cbbccf]">
                       <span className="inline-flex items-center gap-1 text-[10px] text-[#f4bfd0]">
                         <RefreshCw className="h-3 w-3" />
                         Flip

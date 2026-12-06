@@ -39,6 +39,19 @@ function fromBase64Url(b64url: string): string {
   return new TextDecoder().decode(bytes);
 }
 
+function formatIndonesianDate(date = new Date()): string {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Makassar',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+  }).formatToParts(date);
+  const d = parts.find((p) => p.type === 'day')?.value ?? '07';
+  const m = parts.find((p) => p.type === 'month')?.value ?? '12';
+  const y = parts.find((p) => p.type === 'year')?.value ?? String(date.getFullYear());
+  return `${d}.${m}.${y}`;
+}
+
 export function buildVoucherPayload(state: PersistedGameState): VoucherPayload {
   const { giftConfig } = state;
   const baseTreatments = Math.max(MIN_BASE_TREATMENTS, giftConfig.baseTreatments);
@@ -73,7 +86,7 @@ export function buildVoucherPayload(state: PersistedGameState): VoucherPayload {
     banks,
     jackpot,
     msg: giftConfig.birthdayMessage,
-    issuedAt: new Date().toISOString().slice(0, 10),
+    issuedAt: formatIndonesianDate(),
   };
 }
 
@@ -103,8 +116,8 @@ export function parseVoucherFromUrl(): VoucherPayload | null {
     return {
       v: 2,
       code: String(parsed.code).slice(0, 32),
-      to: String(parsed.to || 'Birthday Queen').slice(0, 48),
-      from: String(parsed.from || 'Your Love').slice(0, 48),
+      to: String(parsed.to || 'Sayang').slice(0, 48),
+      from: String(parsed.from || '').slice(0, 48),
       cat: String(parsed.cat || 'Mochi').slice(0, 32),
       totalTreatments,
       baseTreatments,
@@ -116,7 +129,7 @@ export function parseVoucherFromUrl(): VoucherPayload | null {
       banks: Math.max(0, Math.round(parsed.banks ?? 0)),
       jackpot: Boolean(parsed.jackpot),
       msg: String(parsed.msg || '').slice(0, 360),
-      issuedAt: String(parsed.issuedAt || new Date().toISOString().slice(0, 10)).slice(0, 20),
+      issuedAt: String(parsed.issuedAt || formatIndonesianDate()).slice(0, 20),
     };
   } catch {
     return null;
