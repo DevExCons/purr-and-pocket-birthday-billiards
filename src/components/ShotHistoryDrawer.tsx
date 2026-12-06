@@ -48,7 +48,7 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
             <div className="text-sm font-bold text-[#f7d294]">
               {state.lifetimeStats.bestTotalTreatments}
             </div>
-            <div className="text-[10px] text-[#c3b3cb]">Best Treatments</div>
+            <div className="text-[10px] text-[#c3b3cb]">Best Visits</div>
           </div>
           <div className="rounded-xl bg-white/[0.04] border border-white/10 p-2">
             <div className="text-sm font-bold text-[#f7b5ca]">
@@ -68,7 +68,7 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
         <div className="mt-5">
           <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#f3ca8c]">
             <Sparkles className="h-3.5 w-3.5" />
-            10 Glow Balls (+1 Treatment Each)
+            10 Glow Balls (+1 Visit Each)
           </div>
           <div className="mt-2 space-y-1.5">
             {prizeBalls.map((ball) => (
@@ -133,7 +133,7 @@ export const ShotHistoryDrawer: React.FC<ShotHistoryDrawerProps> = ({ state, onC
                       }`}
                     >
                       {shot.treatmentsEarned > 0
-                        ? `+${shot.treatmentsEarned} Treatment${shot.treatmentsEarned === 1 ? '' : 's'}`
+                        ? `+${shot.treatmentsEarned} Visit${shot.treatmentsEarned === 1 ? '' : 's'}`
                         : 'No pot'}
                     </span>
                   </div>

@@ -2,7 +2,7 @@ import { BallState, GiftConfig, Pocket, PrizeTier } from './types';
 
 export function formatTreatments(count: number): string {
   const n = Math.max(0, Math.round(count));
-  return `${n} ${n === 1 ? 'Treatment' : 'Treatments'}`;
+  return `${n} ${n === 1 ? 'Visit' : 'Visits'}`;
 }
 
 // Table inner playing field (2:1 standard luxury billiard proportions)
@@ -11,8 +11,8 @@ export const TABLE_WIDTH = 2.2;
 export const HALF_LENGTH = TABLE_LENGTH / 2;
 export const HALF_WIDTH = TABLE_WIDTH / 2;
 export const BALL_RADIUS = 0.082;
-export const MAX_SHOTS = 10;
-export const MIN_BASE_TREATMENTS = 10;
+export const MAX_SHOTS = 6;
+export const MIN_BASE_TREATMENTS = 4;
 
 // 6 Pockets positioned accurately along the cushion perimeter
 export const POCKETS: Pocket[] = [
@@ -28,20 +28,20 @@ export const DEFAULT_GIFT_CONFIG: GiftConfig = {
   recipientName: 'Birthday Queen',
   senderName: 'Your Love',
   catName: 'Mochi',
-  baseTreatments: 10,
+  baseTreatments: 4,
   birthdayMessage:
-    'Happy Birthday, my love! Here is your official passport to effortless radiance, smooth mornings, and endless pampering. Every treatment is on me — redeem whenever you wish!',
+    'Happy Birthday, my love! Here is your official passport to effortless radiance, smooth mornings, and endless pampering. Every Botox visit is on me — redeem whenever you wish!',
 };
 
 export const PRIZE_TIERS: PrizeTier[] = [
   {
     id: 'purr-glow',
-    title: 'Smooth Glow Pass',
-    subtitle: 'Guaranteed Birthday Radiance',
-    minTreatments: 10,
-    badge: 'Glow Pass',
+    title: '1-Year Glow Pass',
+    subtitle: 'A full year of guaranteed radiance',
+    minTreatments: 4,
+    badge: '1-Year Pass',
     perks: [
-      'Guaranteed minimum 10 Birthday Botox Treatments',
+      '4 Guaranteed Birthday Botox Visits (a full year!)',
       'Champagne toast & celebration on arrival',
       'Purr-approved forehead kiss included',
     ],
@@ -49,11 +49,11 @@ export const PRIZE_TIERS: PrizeTier[] = [
   {
     id: 'velvet-touch',
     title: 'Velvet Radiance VIP',
-    subtitle: 'Elevated salon pamper collection',
-    minTreatments: 13,
+    subtitle: '1.5+ years of elevated salon pampering',
+    minTreatments: 6,
     badge: 'Velvet VIP',
     perks: [
-      'All your earned Birthday Botox Treatments',
+      'All your earned Birthday Botox Visits',
       'Priority booking & personalized glow consultation',
       'Post-treatment matcha, pastry & flowers date',
     ],
@@ -61,11 +61,11 @@ export const PRIZE_TIERS: PrizeTier[] = [
   {
     id: 'champagne-vip',
     title: 'Ageless Elegance Pass',
-    subtitle: 'Full luxury aesthetic indulgence',
-    minTreatments: 16,
+    subtitle: '2+ years of luxury aesthetic indulgence',
+    minTreatments: 8,
     badge: 'Salon Elite',
     perks: [
-      'Full Deluxe Botox Treatment Collection',
+      '2+ Years of Deluxe Botox Visits',
       'Complimentary hydrating silk serum glow boost',
       'Romantic candlelit Birthday Dinner celebration',
     ],
@@ -73,11 +73,11 @@ export const PRIZE_TIERS: PrizeTier[] = [
   {
     id: 'queen-crown',
     title: 'Forever Young Royal Pass',
-    subtitle: 'The ultimate birthday beauty crown',
-    minTreatments: 19,
+    subtitle: 'The ultimate multi-year beauty crown',
+    minTreatments: 10,
     badge: 'Royal Crown',
     perks: [
-      'Royal All-Access Botox & Glow Treatment Pass',
+      'Royal Multi-Year Botox & Glow Pass (10+ Visits!)',
       'VIP Clinic Experience with complimentary touch-ups',
       'Bouquet, Champagne & Full Luxury Spa Evening',
     ],
@@ -284,11 +284,11 @@ export function createInitialBalls(): BallState[] {
 }
 
 export const CAT_DIALOGUE = {
-  welcome: (catName: string) => `${catName} chalked the cue! 10 treatments guaranteed +1 per ball!`,
+  welcome: (catName: string) => `${catName} chalked the cue! 4 visits guaranteed +1 per ball potted!`,
   aimingHigh: [
-    'Ooh, purr-fect line! Tap it smooth for +1!',
+    'Ooh, purr-fect line! Tap it smooth for +1 visit!',
     'My whiskers tingle — that pocket is yours!',
-    'Silky angle! Another treatment is practically glowing!',
+    'Silky angle! Another visit is practically glowing!',
   ],
   aimingMedium: [
     'Nice cut angle! Steady paws...',
@@ -301,7 +301,7 @@ export const CAT_DIALOGUE = {
     'A bank shot or sharp cut? Show me magic!',
   ],
   potNormal: [
-    'PURR-FECT POT! +1 Botox Treatment unlocked!',
+    'PURR-FECT POT! +1 Botox Visit unlocked!',
     'Meow-velous shot! Smooth as silk!',
     'Pocketed with style! Birthday queen energy!',
   ],
@@ -311,12 +311,12 @@ export const CAT_DIALOGUE = {
   ],
   potBank: [
     'OFF THE CUSHION?! Billiard geometry goddess!',
-    'BANK SHOT MAGIC! Extra Bonus Treatment!',
+    'BANK SHOT MAGIC! Pure billiard class!',
   ],
   miss: [
     'So close! Every shot charges my Purr Meter!',
     'Tricky roll — try a fresh angle or my Lucky Paw!',
-    'Still guaranteed 10+ treatments! Next angle!',
+    'Still guaranteed 4+ visits (a full year)! Next angle!',
   ],
   scratch: [
     'Oops, cue ball took a spa dip! Place it anywhere you like!',

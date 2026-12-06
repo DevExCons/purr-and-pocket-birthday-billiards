@@ -7,8 +7,8 @@ import {
 import { getSuggestedAimAngle } from './physics';
 import { GiftConfig, LifetimeStats, PersistedGameState } from './types';
 
-const STORAGE_KEY = 'purr_and_pocket_billiards_v3';
-const STATE_VERSION = 3;
+const STORAGE_KEY = 'purr_and_pocket_billiards_v4';
+const STATE_VERSION = 4;
 
 export function parseGiftConfigFromUrl(): Partial<GiftConfig> {
   if (typeof window === 'undefined') return {};

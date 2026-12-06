@@ -70,7 +70,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ config, onSave, 
           Customize &amp; Share Link
         </h3>
         <p className="mt-1 text-xs text-[#cbbccf]">
-          Set her name, guaranteed base treatments (min. 10), and birthday note — then copy the link for Vercel!
+          Set her name, guaranteed base visits (min. 4 — a full year), and birthday note — then copy the link for Vercel!
         </p>
 
         <form onSubmit={handleSave} className="mt-4 space-y-3">
@@ -115,7 +115,7 @@ export const CustomizeModal: React.FC<CustomizeModalProps> = ({ config, onSave, 
 
             <label className="block text-left">
               <span className="text-[11px] font-medium text-[#dfd0e3]">
-                Guaranteed Base Treatments (min 10)
+                Guaranteed Base Visits (min 4)
               </span>
               <input
                 type="number"

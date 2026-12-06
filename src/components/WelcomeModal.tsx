@@ -1,7 +1,7 @@
 import React from 'react';
 import { motion } from 'framer-motion';
 import { Cat, Crown, Gift, Sparkles, Target } from 'lucide-react';
-import { MIN_BASE_TREATMENTS } from '../game/config';
+import { MAX_SHOTS, MIN_BASE_TREATMENTS } from '../game/config';
 import { GiftConfig } from '../game/types';
 
 interface WelcomeModalProps {
@@ -54,10 +54,13 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
 
         <p className="mt-3 text-xs sm:text-sm leading-relaxed text-[#ddd0e0] max-w-[445px] mx-auto">
           You already have{' '}
-          <span className="font-semibold text-[#f8d49c]">{baseCount} Botox Treatments guaranteed</span>{' '}
-          for your birthday! Take <span className="font-semibold text-[#fff3e4]">10 billiard shots</span>{' '}
-          with {giftConfig.catName} cheering you on — every ball you pocket adds{' '}
-          <span className="font-semibold text-[#f8b7cc]">+1 extra treatment</span> to your interactive
+          <span className="font-semibold text-[#f8d49c]">
+            {baseCount} Botox Visits guaranteed (a full year!)
+          </span>{' '}
+          for your birthday! Take{' '}
+          <span className="font-semibold text-[#fff3e4]">{MAX_SHOTS} billiard shots</span> with{' '}
+          {giftConfig.catName} cheering you on — every ball you pocket adds{' '}
+          <span className="font-semibold text-[#f8b7cc]">+1 extra visit</span> to your interactive
           3D Birthday Glow Pass!
         </p>
 
@@ -66,7 +69,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
           {[
             {
               icon: <Target className="h-4 w-4 text-[#f7b6ca] mb-1" />,
-              title: '10 Angles & +1 Per Ball',
+              title: `${MAX_SHOTS} Shots · +1 Per Ball`,
               body: 'Real ghost-ball physics, cut degrees & live pocket hit odds.',
             },
             {
@@ -101,7 +104,7 @@ export const WelcomeModal: React.FC<WelcomeModalProps> = ({
             onClick={onStart}
             className="gold-shimmer pulse-ring w-full sm:w-auto rounded-2xl px-8 py-3.5 text-sm font-bold text-[#1b1123] shadow-[0_10px_30px_rgba(244,194,158,0.35)] cursor-pointer"
           >
-            {hasInProgressGame ? 'Resume My Birthday Game' : 'Chalk Cue & Play 10 Shots'}
+            {hasInProgressGame ? 'Resume My Birthday Game' : `Chalk Cue & Play ${MAX_SHOTS} Shots`}
           </motion.button>
 
           <motion.button

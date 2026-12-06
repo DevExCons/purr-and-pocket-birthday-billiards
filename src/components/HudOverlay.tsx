@@ -74,7 +74,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
         ? 'text-amber-200 border-amber-300/35 bg-amber-400/15'
         : 'text-rose-300 border-rose-400/35 bg-rose-500/15';
 
-  const nextPotReward = state.stakesMode === 'high-stakes' ? 2 : 1;
+  const nextPotReward = 1;
 
   return (
     <div className="pointer-events-none fixed inset-0 z-20 flex flex-col justify-between p-2.5 sm:p-4">
@@ -109,7 +109,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   {totalTreatments}
                 </motion.span>
                 <span className="text-[10px] sm:text-xs font-semibold uppercase tracking-wider text-[#f3d9e2]">
-                  Treatments
+                  Botox Visits
                 </span>
               </div>
               {state.streak > 0 && (
@@ -202,7 +202,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   <span className="text-[#c9b9d1]">{aimPreview.cutAngleDeg ?? 0}° cut</span>
                   {aimPreview.isBankShot && (
                     <span className="rounded-full bg-fuchsia-400/20 px-2 py-0.5 text-[10px] font-semibold text-fuchsia-200 border border-fuchsia-300/30">
-                      Bank +1
+                      Bank Shot
                     </span>
                   )}
                   <span className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${chanceColor}`}>
@@ -327,7 +327,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             <span className="font-bold text-[#f7cb88]">
               #{hoveredBall.number} {hoveredBall.name}
             </span>{' '}
-            · +{nextPotReward} {nextPotReward === 1 ? 'Treatment' : 'Treatments'} · Pocket ease:{' '}
+            · +1 Visit · Pocket ease:{' '}
             {Math.round((1 - hoveredBall.difficulty * 0.55) * 100)}%
           </div>
         )}
@@ -366,7 +366,7 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
             }`}
           >
             <Flame className="h-3.5 w-3.5 text-[#f7b2c6]" />
-            {state.stakesMode === 'high-stakes' ? '+2 Bold' : '+1 Std'}
+            {state.stakesMode === 'high-stakes' ? 'Pro' : 'Std'}
           </motion.button>
 
           <motion.button
@@ -441,11 +441,11 @@ export const HudOverlay: React.FC<HudOverlayProps> = ({
                   ? 'bg-rose-500/25 border-rose-300/55 text-rose-100 shadow-[0_0_14px_rgba(244,114,182,0.28)]'
                   : 'bg-white/5 border-white/12 text-[#e8dce9] hover:bg-white/10'
               }`}
-              title="Bold Precision narrows pockets (-12% hit chance) for +2 treatments per ball instead of +1!"
+              title="Pro Precision narrows pockets (-12% hit chance) for an extra billiard challenge!"
             >
               <span className="flex items-center gap-1.5">
                 <Flame className="h-3.5 w-3.5 text-[#f7b2c6]" />
-                {state.stakesMode === 'high-stakes' ? 'Bold Mode (+2)' : 'Standard (+1)'}
+                {state.stakesMode === 'high-stakes' ? 'Pro Precision' : 'Birthday Mode'}
               </span>
               <span className="text-[10px] opacity-80">
                 {state.stakesMode === 'high-stakes' ? '-12% hit' : '+1 / ball'}

@@ -185,21 +185,17 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
 
     if (pottedCount > 0) {
       nextStreak += 1;
-      // Clean +1 treatment per potted ball (+2 per ball if Bold Precision Mode was enabled!)
-      const perBall = meta.highStakes ? 2 : 1;
-      treatmentsThisShot = pottedCount * perBall;
+      // Exactly +1 Botox Visit per ball she pots (honest, clear, rewarding!)
+      treatmentsThisShot = pottedCount;
 
-      if (meta.highStakes) bonusNotes.push('Bold Mode (+2/ball)');
       if (anyBank) {
-        treatmentsThisShot += 1;
-        bonusNotes.push('Bank Shot +1 Bonus');
+        bonusNotes.push('Bank Shot Magic!');
       }
       if (sharpCut) {
         bonusNotes.push(`Sharp ${tracker.firstHitCutAngleDeg}° Cut!`);
       }
       if (comboPot) {
-        treatmentsThisShot += 1;
-        bonusNotes.push('Double Pot +1 Bonus');
+        bonusNotes.push(`Double Pot (+${pottedCount} Visits!)`);
       }
       if (tracker.autoNudged) {
         bonusNotes.push(`${curState.giftConfig.catName} Paw Tap!`);
@@ -217,8 +213,8 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
 
       showToast(
         wonJackpot
-          ? `CROWN BALL! +${treatmentsThisShot} Treatment${treatmentsThisShot === 1 ? '' : 's'}`
-          : `+${treatmentsThisShot} Botox Treatment${treatmentsThisShot === 1 ? '' : 's'}!`,
+          ? `CROWN BALL! +${treatmentsThisShot} Botox Visit${treatmentsThisShot === 1 ? '' : 's'}`
+          : `+${treatmentsThisShot} Botox Visit${treatmentsThisShot === 1 ? '' : 's'}!`,
         bonusNotes.length > 0
           ? bonusNotes.join(' · ')
           : tracker.pottedDuringShot.map((p) => `#${p.ball.number} ${p.ball.name}`).join(', '),
@@ -241,11 +237,6 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
     const remainingPrizeBalls = ballsCopy.filter((b) => !b.potted && b.number !== 0).length;
     const roundComplete = nextShotsTaken >= curState.maxShots || remainingPrizeBalls === 0;
 
-    if (remainingPrizeBalls === 0 && nextShotsTaken < curState.maxShots) {
-      treatmentsThisShot += 2;
-      bonusNotes.push('All 10 Balls Cleared +2 Bonus');
-    }
-
     const shotRecord: ShotRecord = {
       shotNumber: nextShotsTaken,
       aimAngleDeg: Math.round(meta.aimAngleDeg),
@@ -256,7 +247,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
         id: p.ball.id,
         number: p.ball.number,
         name: p.ball.name,
-        bonus: meta.highStakes ? 2 : 1,
+        bonus: 1,
       })),
       bankShot: anyBank,
       sharpCut,
@@ -512,9 +503,9 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
     setGameState((prev) => {
       const next = prev.stakesMode === 'standard' ? 'high-stakes' : 'standard';
       showToast(
-        next === 'high-stakes' ? 'Bold Precision Mode (+2 / ball!)' : 'Standard Mode (+1 / ball)',
+        next === 'high-stakes' ? 'Pro Precision Mode' : 'Birthday Mode',
         next === 'high-stakes'
-          ? 'Tighter pockets (-12% hit chance) for +2 Botox treatments per ball!'
+          ? 'Tighter pro pockets (-12% hit chance) for an extra angle challenge!'
           : 'Balanced birthday pocket odds restored.',
         next === 'high-stakes' ? 'rose' : 'teal',
         2100
@@ -548,7 +539,7 @@ function GameView({ onOpenVoucherUrl }: { onOpenVoucherUrl: (url: string) => voi
     setGameState(fresh);
     setPreviewVoucher(false);
     setCatMessage(CAT_DIALOGUE.welcome(fresh.giftConfig.catName));
-    showToast('Fresh 10-Shot Birthday Round!', '10 guaranteed treatments + 10 balls ready!', 'teal', 2200);
+    showToast('Fresh 6-Shot Birthday Round!', '4 guaranteed visits (1 full year) + 1 per ball!', 'teal', 2200);
   };
 
   const handleSaveGiftConfig = (nextConfig: GiftConfig) => {

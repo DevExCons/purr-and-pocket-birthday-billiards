@@ -125,8 +125,8 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
     if (navigator.share) {
       try {
         await navigator.share({
-          title: `Forever Smooth, Forever Yours — ${voucher.totalTreatments} Botox Treatments`,
-          text: `${voucher.to} unlocked ${voucher.totalTreatments} Botox Treatments in Purr & Pocket!`,
+          title: `Forever Smooth, Forever Yours — ${voucher.totalTreatments} Botox Visits`,
+          text: `${voucher.to} unlocked ${voucher.totalTreatments} Botox Visits in Purr & Pocket!`,
           url: voucherUrl,
         });
         return;
@@ -221,10 +221,10 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
                   </span>
                   <div className="text-left">
                     <div className="text-xs sm:text-sm font-bold uppercase tracking-[0.16em] text-[#fae3b6]">
-                      Botox Treatments
+                      Botox Visits
                     </div>
                     <div className="mt-0.5 text-[11px] text-[#d8c6df]">
-                      {voucher.baseTreatments} Guaranteed + {voucher.bonusTreatments} Bonus
+                      {voucher.baseTreatments} Guaranteed + {voucher.bonusTreatments} Potted
                     </div>
                   </div>
                 </motion.div>
@@ -309,7 +309,7 @@ export const InteractiveVoucherPass: React.FC<InteractiveVoucherPassProps> = ({
                     <div className="text-[9px] text-[#c7b6cf]">Banks</div>
                   </div>
                   <div className="rounded-xl bg-black/30 border border-white/10 py-1.5 px-1">
-                    <div className="text-sm font-bold text-amber-200">{voucher.shots}/10</div>
+                    <div className="text-sm font-bold text-amber-200">{voucher.shots}/6</div>
                     <div className="text-[9px] text-[#c7b6cf]">Shots</div>
                   </div>
                 </div>

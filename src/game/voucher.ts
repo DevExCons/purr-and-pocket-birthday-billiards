@@ -96,7 +96,7 @@ export function parseVoucherFromUrl(): VoucherPayload | null {
       return null;
     }
 
-    const baseTreatments = Math.max(MIN_BASE_TREATMENTS, Math.round(parsed.baseTreatments ?? 10));
+    const baseTreatments = Math.max(MIN_BASE_TREATMENTS, Math.round(parsed.baseTreatments ?? 4));
     const bonusTreatments = Math.max(0, Math.round(parsed.bonusTreatments ?? 0));
     const totalTreatments = Math.max(baseTreatments, Math.round(parsed.totalTreatments));
 
@@ -111,7 +111,7 @@ export function parseVoucherFromUrl(): VoucherPayload | null {
       bonusTreatments,
       tierId: String(parsed.tierId || 'purr-glow'),
       potted: Math.max(0, Math.min(10, Math.round(parsed.potted ?? 0))),
-      shots: Math.max(0, Math.min(10, Math.round(parsed.shots ?? 10))),
+      shots: Math.max(0, Math.min(10, Math.round(parsed.shots ?? 6))),
       bestCut: Math.max(0, Math.min(89, Math.round(parsed.bestCut ?? 0))),
       banks: Math.max(0, Math.round(parsed.banks ?? 0)),
       jackpot: Boolean(parsed.jackpot),
